@@ -1,0 +1,42 @@
+services:
+  melipona-trainer:
+    build: .
+    container_name: yolo_melipona_a40
+    working_dir: /workspace/melipona-tracking
+    # Aumenta a memória compartilhada para evitar gargalos do DataLoader no PyTorch
+    shm_size: '32gb'
+    volumes:
+      # Mapeia o diretório do host para dentro do container
+      - /home/marcos.veniciu/melipona-tracking:/workspace/melipona-tracking
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    # Executa apenas o script Python, pois o Dockerfile já instalou os requisitos
+    command: python src/treinamento/treinamento.py
+    # Mantém o container rodando caso o script falhe ou o servidor reinicie
+    restart: unless-stopped
+
+  melipona-tuner:
+    build: .
+    container_name: yolo_melipona_tuner
+    working_dir: /workspace/melipona-tracking
+    shm_size: '32gb'
+    volumes:
+      - /home/marcos.veniciu/melipona-tracking:/workspace/melipona-tracking
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    command: python -m src.tuning.executar_tuning
+
+
+
+
+

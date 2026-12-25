@@ -1,0 +1,37 @@
+tracker_name: bytetrack
+tracker_config:
+  metodo_pos: nmw
+  iou_thresh_manual: 0.4197
+  min_conf_pre_tracking: 0.455
+  byte_track_thresh: 0.5672
+  byte_match_thresh: 0.8396
+  limiar_movimento_estatico: 9.2651
+score_robust: 133.5
+mu_score: 133.5
+std_score: 0.0
+metrics:
+  hota: 46.83
+  deta: 59.77
+  assa: 36.94
+  loca: 68.37
+  mota: 86.67
+  idf1: 63.37
+metrics_por_cena:
+  100FPS:
+    hota: 46.83
+    deta: 59.77
+    assa: 36.94
+    loca: 68.37
+    mota: 86.67
+    idf1: 63.37
+    score: 133.5
+meta:
+  fps: 100
+  mes: dezembro
+  timestamp: 2026-07-28-H07-M50
+  num_cenas: 1
+  cenas_validadas:
+  - 100FPS
+  videos_validados:
+  - 2025_12_12_h14_M59_S50_100FPS.mp4
+  model_path: best.pt

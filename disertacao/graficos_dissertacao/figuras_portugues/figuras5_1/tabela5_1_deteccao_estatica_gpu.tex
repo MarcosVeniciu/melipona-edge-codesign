@@ -1,0 +1,40 @@
+% ==========================================================================
+% AUDITORIA DE DADOS E RASTREABILIDADE FORENSE — SUBSEÇÃO 5.1
+% Título: Desempenho Estático dos Detectores na GPU NVIDIA RTX 5090
+% Fontes Primárias Auditadas:
+%   • testes_gpu/yolo26n_custom/inferencia/batch_1/metricas_modelos_validacao.csv
+%   • testes_gpu/yolo11n/inferencia/batch_1/metricas_modelos_validacao.csv
+%   • testes_gpu/yolo26n_standard/inferencia/batch_1/metricas_modelos_validacao.csv
+%   • testes_gpu/yolo26n_sahi/inferencia/batch_1/metricas_modelos_validacao.csv
+%   • testes_gpu/yolo26n_nativo/inferencia/batch_1/metricas_modelos_validacao.csv
+%   • testes_gpu/rtdetr_l/inferencia/batch_1/metricas_modelos_validacao.csv
+%   • testes_gpu/yolo26x/inferencia/batch_1/metricas_modelos_validacao.csv
+%   • testes_gpu/execucao_suite_gpu.log
+% Geração 100% dinâmica via scripts Python e módulo comum.py.
+% ==========================================================================
+\begin{table*}[htbp]
+    \centering
+    \small
+    \setlength{\tabcolsep}{3.2pt}
+    \caption[Desempenho estático dos detectores em GPU NVIDIA RTX 5090]{Desempenho estático dos detectores em GPU NVIDIA RTX 5090 (FP32, $B=1$): ablação espacial e poda estrutural. Todos os valores de $\text{mAP}$ estão expressos em porcentagem (\%).}
+    \label{tab:deteccao_estatica_gpu}
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{l l r r r r c c c c c c}
+        \toprule
+        & & & & & & \multicolumn{2}{c}{\textbf{Abelha (\textit{bee})}} & \multicolumn{2}{c}{\textbf{Pólen (\textit{pollen})}} & \multicolumn{2}{c}{\textbf{Global (Todas)}} \\
+        \cmidrule(lr){7-8} \cmidrule(lr){9-10} \cmidrule(lr){11-12}
+        \textbf{Modelo} & \textbf{Enquadramento} & \textbf{Params} & \textbf{GFLOPs} & \textbf{Lat. (ms)} & \textbf{FPS} & \shortstack{$\text{mAP}$\\$_{50}$} & \shortstack{$\text{mAP}$\\$_{50\text{--}95}$} & \shortstack{$\text{mAP}$\\$_{50}$} & \shortstack{$\text{mAP}$\\$_{50\text{--}95}$} & \shortstack{$\text{mAP}$\\$_{50}$} & \shortstack{$\text{mAP}$\\$_{50\text{--}95}$} \\
+        \midrule
+        YOLO26-Custom ($P_3$-Only) & ROI $720 \times 720$ (V20) & 109,5 k & 1,9 & \textbf{1,10} & \textbf{909,1} & 94,32 & 55,17 & 82,17 & 29,00 & 88,25 & 42,08 \\
+        YOLO11n & ROI $720 \times 720$ (V20) & 2,58 M & 6,3 & 2,50 & 400,0 & 96,96 & 57,36 & \textbf{92,00} & 32,50 & \textbf{94,48} & 44,93 \\
+        YOLO26n Standard ($P_3$--$P_5$) & ROI $720 \times 720$ (V20) & 2,38 M & 5,2 & 3,00 & 333,3 & 95,11 & 57,58 & 91,13 & 34,50 & 93,12 & 46,04 \\
+        YOLO26n SAHI ($6\times$ Fatias) & Fatias $640 \times 640$ (V15) & 2,38 M & 5,2* & 3,00* & 333,3* & 96,10 & \textbf{60,38} & 90,82 & \textbf{39,05} & 93,46 & \textbf{49,71} \\
+        YOLO26n Nativo & Integral $1280 \times 720$ (V16) & 2,38 M & 5,2 & 3,20 & 312,5 & 94,88 & 58,52 & 89,00 & 35,64 & 91,94 & 47,08 \\
+        RT-DETR-l (Baseline Transformer) & ROI $720 \times 720$ (V19) & 31,99 M & 103,4 & 7,00 & 142,9 & \textbf{97,94} & 59,71 & 89,65 & 33,18 & 93,80 & 46,45 \\
+        YOLO26x Extra Large & Integral $1280 \times 720$ (V16) & 55,64 M & 193,4 & 11,20 & 89,3 & 96,91 & 57,68 & 82,87 & 31,35 & 89,89 & 44,51 \\
+        \bottomrule
+    \end{tabular}%
+    }
+    \vspace{1.5mm}
+    \parbox{\textwidth}{\footnotesize \textit{Nota:} Avaliação estática de inferência ($B=1$, PyTorch FP32, \texttt{quantize=None}) realizada sobre o conjunto de teste dos Datasets V15, V16 e V20 (e partição de teste correspondente no V19 para o RT-DETR-l). As latências reportadas ($1{,}10\text{ ms}$ Custom; $2{,}50\text{ ms}$ YOLO11n; $3{,}00\text{ ms}$ Standard; $7{,}00\text{ ms}$ RT-DETR-l) correspondem ao campo \texttt{inference} de \texttt{model.val()} (apenas \textit{forward} em memória), distinguindo-se dos $1{,}72\text{ ms}$ obtidos via \texttt{predict(stream=True)} nos ensaios de estresse em lote. $^*$Na linha do YOLO26n SAHI, os valores de GFLOPs, latência e FPS referem-se ao custo de processamento individual por fatia ($640 \times 640$); para o quadro integral decomposto em 6 fatias, o custo acumulado em lote é de $31{,}2\text{ GFLOPs}$ ($18{,}00\text{ ms}$ a $55{,}6\text{ FPS}$).}
+\end{table*}

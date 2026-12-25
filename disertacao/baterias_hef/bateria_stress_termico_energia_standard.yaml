@@ -1,0 +1,38 @@
+# ==============================================================================
+# Bateria Oficial de Teste de Estresse 2 (Standard): Perfil Térmico e Consumo
+# Modelo: YOLO26n Standard Multi-Scale (122 camadas, 5.2 GFLOPs)
+# Módulo: src/teste_stress_NPU
+# Objetivo: Medir com máxima fidelidade científica a temperatura em regime
+#           permanente e a potência elétrica (Watts / Joules) para o modelo Standard.
+# ==============================================================================
+
+output_dir: "./disertacao/testes_raspberry/stress_npu/termico_energia_standard"
+images_dir: "Datasets/em_treino/valid/images"
+
+# Regime Permanente: Executa cada ensaio em loop contínuo de inferência por 10 minutos
+# para garantir que a curva térmica de silício e dissipador atinja o equilíbrio estável.
+duracao_teste_minutos: 10
+
+# Temperatura de Segurança de Hardware (Thermal Cutoff / Fail-Safe):
+# Interrompe o ensaio imediatamente caso a NPU Hailo ou CPU SoC atinja 80.0°C para proteger o hardware.
+temperatura_seguranca_c: 80.0
+
+# Protocolo Térmico: Telemetria contínua sem bloqueio artificial de cooldown.
+# A NPU opera em dissipação passiva (HAT superior sem ventoinha direta), enquanto a CPU possui Active Cooler.
+# O monitoramento registra continuamente: temperatura inicial (idle frio), mínima, máxima e média ao longo de todo o estresse.
+protocolo_resfriamento:
+  habilitado: false
+  tempo_espera_minutos: 0
+  temperatura_base_alvo_c: 45.0
+  intervalo_checagem_segundos: 10
+
+# 5 Pontos de Teste Selecionados (Mapeamento Térmico por Carga)
+batches: [1, 16, 32, 60, 120]
+
+modelos:
+  # ==============================================================================
+  # 2. YOLO26n Standard Multi-Scale (122 camadas, 5.2 GFLOPs - Multi-Contexto, Alta Carga)
+  # ==============================================================================
+  - nome: "yolo26n_standard_termico"
+    model_path: "disertacao/modelos_raspberry/yolo26n_batch1_nivel_3.hef"
+    batches: [1, 16, 32, 60, 120]

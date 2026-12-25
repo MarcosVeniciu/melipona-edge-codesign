@@ -1,0 +1,44 @@
+# Bateria de Treinamentos: Modelos Exclusivos para GPU (Desktop / Nuvem)
+# Comparações de arquitetura (RT-DETR-l, YOLO26x, YOLO26n, YOLO11n e SAHI)
+#
+# Execução:
+#   python src/treinamento/bateria_treinamento.py -c src/treinamento/baterias_treinos/bateria_gpu.yaml -r relatorio_gpu.md
+
+treinamentos:
+  # --- Modelos 1280x720 + Março (dataset_v16) ---
+  - modelo: rtdetr-l
+    dataset: dataset_v16
+    parametros: melipona-tracking/experimentos/dataset_v15/yolo26n/2026-07-18-H11-M45
+    epochs: 100
+    batch: 8
+    nome_exibicao: "RT-DETR-l 1280x720 Baseline"
+
+  - modelo: yolo26x
+    dataset: dataset_v16
+    parametros: melipona-tracking/experimentos/dataset_v15/yolo26n/2026-07-18-H11-M45
+    epochs: 100
+    batch: 8
+    nome_exibicao: "YOLO26x 1280x720"
+
+  - modelo: yolo26n
+    dataset: dataset_v16
+    parametros: melipona-tracking/experimentos/dataset_v15/yolo26n/2026-07-18-H11-M45
+    epochs: 100
+    batch: 32
+    nome_exibicao: "YOLO26n 1280x720"
+
+  # --- YOLO11n 720x720 + Março (dataset_v20) ---
+  - modelo: yolo11n
+    dataset: dataset_v20
+    parametros: melipona-tracking/experimentos/dataset_v17/yolo26n/2026-08-26-H20-M23
+    epochs: 100
+    batch: 32
+    nome_exibicao: "YOLO11n 720x720"
+
+  # --- YOLO26n 640x640 SAHI + Março (dataset_v15) ---
+  - modelo: yolo26n
+    dataset: dataset_v15
+    parametros: melipona-tracking/experimentos/dataset_v15/yolo26n/2026-07-18-H11-M45
+    epochs: 100
+    batch: 32
+    nome_exibicao: "YOLO26n SAHI 640x640"

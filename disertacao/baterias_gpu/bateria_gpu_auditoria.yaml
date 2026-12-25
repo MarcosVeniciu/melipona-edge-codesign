@@ -1,0 +1,106 @@
+# ==============================================================================
+# Bateria de Auditoria Forense de Detecção e Rastreamento na GPU (CUDA / PyTorch)
+# Módulo: src/auditorias/auditoria_deteccao.py
+#
+# Vídeos de Teste:
+#   - Dezembro (120 FPS): mota_videos/dezembro/test/120FPS (Entrada: 413,413,551,551 | ROI: 200,0)
+#   - Março (120 FPS): mota_videos/marco/test/120FPS/12h00_Sol_a_Pino_120fps (Entrada: 240,303,366,376 | ROI: 200,0)
+#
+# Tracker: ByteTrack Otimizado (disertacao/baterias_hef/tracker_config/bytetrack_120fps.yaml)
+# Objetivo: Comparar diretamente IoU Médio TP, recall_por_confianca.csv e alucinações de baixa confiança (<0.15)
+#           entre FP16 (GPU) e INT8 (NPU Hailo-8L) no mesmo recorte 720x720.
+# ==============================================================================
+
+output_dir: "./disertacao/testes_gpu"
+diretorio_exato: true
+device: "cuda:0"
+
+# Configuração Global Padrão de Tracker e Análise de Fluxo
+tracker_config: "disertacao/baterias_hef/tracker_config/bytetrack_120fps.yaml"
+min_deslocamento: 30.0            # Deslocamento euclidiano mínimo (px)
+
+# Filtragem Estática e Comportamental (Método de Dispersão Espacial)
+metodo_estatico: "dispersao"      # 'dispersao' (raio RMS do track)
+min_raio_dispersao: 15.0          # Limiar de raio RMS (px)
+comparar_metodos: true            # Exporta comparativo tabular das 3 abordagens (Euclidiano, Retidão, Dispersão)
+
+# Fatiamento Direto ROI (1 inferência por frame na janela de 720x720)
+slice_height: 720
+slice_width: 720
+overlap_h: 0.0
+overlap_w: 0.0
+
+# Limiares Forenses de Auditoria
+conf_audit: 0.01                 # Inferência em ultra-baixa confiança para auditar predições fracas
+iou_nms: 0.50                    # Deduplicação NMS intra-frame
+iou_match: 0.30                  # Matching Húngaro Predição ↔ Ground Truth
+
+# Diagnósticos Visuais, Vídeos e Gráficos Interativos
+salvar_video: false              # Desativado para economizar disco e tempo de codificação de vídeo full
+slow_motion: 12.0                # 1/12x de velocidade (120 FPS gravado a 10 FPS)
+mostrar_gt: true                 # Caixas do GT em verde limão no vídeo
+salvar_videos_id: true           # Clipes isolados por GT ID individual
+margem_video_id: 30              # Margem de frames antes/depois do ciclo de vida
+salvar_frames_falha: true        # PNGs anotados com zoom 3x nos momentos de miss/baixa confiança
+gerar_graficos_html: true        # Gráficos interativos Plotly HTML com telemetria por ID
+
+testes:
+  # ==============================================================================
+  # 1. RT-DETR-L Transformer Baseline (110.0 GFLOPs, 32.0M params) - Dezembro 120 FPS
+  # Upper bound de arquitetura para comparar IoU de TP e robustez contra as CNNs
+  # ==============================================================================
+  - nome: "rtdetr_l/auditoria/dezembro_120fps"
+    model_path: "Modelos/dataset_v19/rtdetr-l/treino_normal/2026-09-25-H04-M39/weights/best.pt"
+    video_dir: "mota_videos/dezembro/test/120FPS"
+    roi: "200,0"                      # Recorte 720x720 centrado no orifício de entrada
+    area_entrada: "413,413,551,551"  # Orifício de entrada de Dezembro no vídeo 1280x720
+    batch_size: 1
+    gops: 110.0
+
+  # ==============================================================================
+  # 2. YOLO26n Standard Multi-Scale (122 camadas, 2.38M params, 5.2 GFLOPs) - Dezembro 120 FPS
+  # Referência FP16 pareada contra o .hef Standard (INT8)
+  # ==============================================================================
+  - nome: "yolo26n_standard/auditoria/dezembro_120fps"
+    model_path: "Modelos/dataset_v20/yolo26n/treino_normal/2026-10-09-H02-M52/weights/best.pt"
+    video_dir: "mota_videos/dezembro/test/120FPS"
+    roi: "200,0"                      # Recorte 720x720 centrado no orifício de entrada
+    area_entrada: "413,413,551,551"  # Orifício de entrada de Dezembro no vídeo 1280x720
+    batch_size: 1
+    gops: 5.2
+
+  # ==============================================================================
+  # 3. YOLO26-Custom P3-Only Single-Scale (36 camadas, 109K params, 1.9 GFLOPs) - Dezembro 120 FPS
+  # Referência FP16 pareada contra o .hef Custom Single-Scale (INT8)
+  # ==============================================================================
+  - nome: "yolo26n_custom/auditoria/dezembro_120fps"
+    model_path: "Modelos/dataset_v20/yolo26n_custon_28082026/treino_normal/2026-10-09-H03-M04/weights/best.pt"
+    video_dir: "mota_videos/dezembro/test/120FPS"
+    roi: "200,0"                      # Recorte 720x720 centrado no orifício de entrada
+    area_entrada: "413,413,551,551"  # Orifício de entrada de Dezembro no vídeo 1280x720
+    batch_size: 1
+    gops: 1.9
+
+  # ==============================================================================
+  # 4. YOLO26-Custom P3-Only Single-Scale (1.9 GFLOPs) - Março 12h00 Sol a Pino 120 FPS
+  # Avaliação de alucinações de baixa confiança (<0.15) na madeira externa em FP16 vs INT8
+  # ==============================================================================
+  - nome: "yolo26n_custom/auditoria/marco_120fps"
+    model_path: "Modelos/dataset_v20/yolo26n_custon_28082026/treino_normal/2026-10-09-H03-M04/weights/best.pt"
+    video_dir: "mota_videos/marco/test/120FPS/12h00_Sol_a_Pino_120fps"
+    roi: "200,0"                      # Recorte 720x720 centrado na colmeia
+    area_entrada: "240,303,366,376"  # Orifício de entrada de Março 12h no vídeo 1280x720
+    batch_size: 1
+    gops: 1.9
+
+  # ==============================================================================
+  # 5. RT-DETR-L (110.0 GFLOPs) - Março 12h00 Sol a Pino 120 FPS (Controle Domain Drift v19)
+  # Demonstra o impacto de falsos positivos no fundo sem as 100 imagens de Março
+  # ==============================================================================
+  - nome: "rtdetr_l/auditoria/marco_120fps"
+    model_path: "Modelos/dataset_v19/rtdetr-l/treino_normal/2026-09-25-H04-M39/weights/best.pt"
+    video_dir: "mota_videos/marco/test/120FPS/12h00_Sol_a_Pino_120fps"
+    roi: "200,0"                      # Recorte 720x720 centrado na colmeia
+    area_entrada: "240,303,366,376"  # Orifício de entrada de Março 12h no vídeo 1280x720
+    batch_size: 1
+    gops: 110.0

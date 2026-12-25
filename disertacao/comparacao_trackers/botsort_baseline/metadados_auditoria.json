@@ -1,0 +1,14 @@
+{
+  "timestamp": "2026-10-10 15:49:21",
+  "model_path": "/home/marcos.veniciu/melipona-tracking/Modelos/dataset_v19/rtdetr-l/treino_normal/2026-09-25-H04-M39/weights/best.pt",
+  "formato": "pt",
+  "gops": 0.0,
+  "gops_origem": "Calculado via Ultralytics model.info (720x720px)",
+  "device": "cuda:0",
+  "tempo_inferencia_sec": 5.504,
+  "video_path": "/home/marcos.veniciu/melipona-tracking/mota_videos/dezembro/validation/120FPS/2025_12_12_h14_M59_S50_120FPS.mp4",
+  "total_frames": 1320,
+  "output_dir": "/home/marcos.veniciu/melipona-tracking/disertacao/comparacao_trackers/botsort_baseline",
+  "slice_width": 720,
+  "slice_height": 720
+}

@@ -1,0 +1,14 @@
+{
+  "timestamp": "2026-10-14 01:58:52",
+  "model_path": "/home/marcos.veniciu/melipona-tracking/Modelos/dataset_v19/rtdetr-l/treino_normal/2026-09-25-H04-M39/weights/best.pt",
+  "formato": "pt",
+  "gops": 110.0,
+  "gops_origem": "Informado manualmente via CLI (--gops)",
+  "device": "cuda:0",
+  "tempo_inferencia_sec": 17.858,
+  "video_path": "/home/marcos.veniciu/melipona-tracking/mota_videos/marco/test/120FPS/12h00_Sol_a_Pino_120fps/12h00_Sol_a_Pino_120fps.mp4",
+  "total_frames": 1200,
+  "output_dir": "/home/marcos.veniciu/melipona-tracking/disertacao/testes_gpu/rtdetr_l/auditoria/marco_120fps",
+  "slice_width": 720,
+  "slice_height": 720
+}

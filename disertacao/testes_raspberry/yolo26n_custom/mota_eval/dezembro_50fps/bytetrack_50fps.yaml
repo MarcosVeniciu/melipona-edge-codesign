@@ -1,0 +1,13 @@
+tracker_name: bytetrack
+tracker_config:
+  metodo_pos: nms
+  iou_thresh_manual: 0.60
+  min_conf_pre_tracking: 0.15
+  byte_track_thresh: 0.35
+  byte_match_thresh: 0.90  # IoU >= 0.10 (tolera deflexões bruscas de ~45 graus na entrada)
+  limiar_movimento_estatico: 3.2938
+  track_buffer: 50         # 1 segundo a 50 FPS
+meta:
+  fps: 50
+  track_buffer_seconds: 1.0
+  origem: "Calibrado a partir de src/auditorias/bytetrack_120fps_otimizado.yaml para baterias de teste da dissertacao"

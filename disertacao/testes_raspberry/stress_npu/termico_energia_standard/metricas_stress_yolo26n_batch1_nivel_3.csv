@@ -1,0 +1,6 @@
+modelo,batch_size,frames_processados,tempo_total_s,fps,latencia_frame_ms,latencia_batch_ms,npu_temp_inicial_c,npu_temp_min_c,npu_temp_max_c,npu_temp_media_c,npu_delta_temp_c,soc_temp_inicial_c,soc_temp_min_c,soc_temp_max_c,soc_temp_media_c,soc_delta_temp_c,potencia_media_w,potencia_pico_w,energia_total_j,frames_por_joule,fps_por_watt,corte_seguranca,temp_corte_c
+yolo26n_batch1_nivel_3,1,32688,600.006,54.48,18.36,18.36,33.5,33.5,44.9,42.5,11.4,45.0,42.2,51.0,46.8,6.0,2.46,5.22,1475.37,22.16,22.15,False,0.0
+yolo26n_batch1_nivel_3,16,38752,600.055,64.58,15.48,247.75,44.4,44.3,45.4,44.8,1.0,48.8,45.5,50.5,47.7,1.7,2.14,4.58,1282.47,30.22,30.2,False,0.0
+yolo26n_batch1_nivel_3,32,39040,600.177,65.05,15.37,491.95,44.2,42.9,45.0,44.3,0.7,48.8,43.9,49.9,47.3,1.1,2.18,5.38,1309.15,29.82,29.82,False,0.0
+yolo26n_batch1_nivel_3,60,37140,600.422,61.86,16.17,969.99,42.8,42.4,43.3,42.9,0.6,48.8,45.5,50.5,48.0,1.7,2.71,5.35,1627.95,22.81,22.81,False,0.0
+yolo26n_batch1_nivel_3,120,37200,600.565,61.94,16.14,1937.31,43.0,42.2,43.2,42.6,0.2,49.9,45.5,49.9,47.7,0.0,2.65,4.04,1592.35,23.36,23.36,False,0.0

@@ -1,0 +1,67 @@
+tracker_name: bytetrack
+tracker_config:
+  metodo_pos: nms
+  iou_thresh_manual: 0.7867
+  min_conf_pre_tracking: 0.6
+  byte_track_thresh: 0.6
+  byte_match_thresh: 0.6712
+  limiar_movimento_estatico: 5.002
+score_robust: 55.37
+mu_score: 107.54
+std_score: 52.16
+metrics:
+  hota: 50.66
+  deta: 50.74
+  assa: 52.26
+  loca: 63.41
+  mota: 56.88
+  idf1: 71.81
+metrics_por_cena:
+  11h:
+    hota: 37.52
+    deta: 27.35
+    assa: 52.0
+    loca: 67.74
+    mota: -20.15
+    idf1: 53.29
+    score: 17.37
+  14h:
+    hota: 57.12
+    deta: 57.23
+    assa: 57.03
+    loca: 63.48
+    mota: 75.76
+    idf1: 84.08
+    score: 132.88
+  16h:
+    hota: 50.87
+    deta: 61.99
+    assa: 41.87
+    loca: 58.27
+    mota: 91.47
+    idf1: 64.59
+    score: 142.34
+  17h:
+    hota: 57.12
+    deta: 56.41
+    assa: 58.16
+    loca: 64.14
+    mota: 80.43
+    idf1: 85.27
+    score: 137.55
+meta:
+  fps: 120
+  mes: marco
+  timestamp: 2026-07-28-H11-M10
+  num_cenas: 4
+  cenas_validadas:
+  - 11h
+  - 14h
+  - 16h
+  - 17h
+  videos_validados:
+  - 2026_03_06_h11_M00_S10_crop_120FPS.mp4
+  - 2026_03_06_h14_M00_S01_crop_120FPS.mp4
+  - 2026_03_06_h16_M00_S15_crop_120FPS.mp4
+  - 2026_03_06_h17_M30_S10_crop_120FPS.mp4
+  model_path: best.pt

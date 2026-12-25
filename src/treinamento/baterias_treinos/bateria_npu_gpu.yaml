@@ -1,0 +1,20 @@
+# Bateria de Treinamentos: Modelos para NPU Hailo-8L e Edge GPU
+# Foco em ROI (720x720) com suporte a 2 classes (abelhas e pollen)
+#
+# Execução:
+#   python src/treinamento/bateria_treinamento.py -c src/treinamento/baterias_treinos/bateria_npu_gpu.yaml -r relatorio_npu_gpu.md
+
+treinamentos:
+  - modelo: yolo26n
+    dataset: dataset_v20
+    parametros: melipona-tracking/experimentos/dataset_v17/yolo26n/2026-08-26-H20-M23
+    epochs: 100
+    batch: 32
+    nome_exibicao: "YOLO26n ROI (NPU/GPU)"
+
+  - modelo: yolo26n_custon_28082026.yaml
+    dataset: dataset_v20
+    parametros: melipona-tracking/experimentos/dataset_v17/yolo26n_custon_28082026/2026-09-23-H10-M37
+    epochs: 100
+    batch: 16
+    nome_exibicao: "YOLO26-Custom ROI (NPU/GPU)"

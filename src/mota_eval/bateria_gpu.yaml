@@ -1,0 +1,98 @@
+# Configuração de Bateria Granular de Testes para GPU (NVIDIA TensorRT)
+# Experimento: Avaliação do Impacto da Precisão do Modelo (FP32, FP16, INT8), Frame Rate (30 a 120 FPS) e Iluminação (Março)
+output_dir: "./resultados_mota_gpu"
+save_video: true
+device: "cuda:0"
+
+# Configurações opcionais de Contagem de Fluxo de Abelhas e Recorte ROI:
+# area_entrada: "500,300,643,443"  # Coordenadas na resolução original 1280x720 [x1, y1, x2, y2]
+# roi: "280,0"                      # Ponto de origem para recorte 720x720 [x0, y0]
+# min_deslocamento: 30.0            # Deslocamento mínimo em pixels (default: 30.0 px)
+
+testes:
+  # ==============================================================================
+  # Teste 1 (Frame Rate - TensorRT FP32)
+  # Avaliação da variação de FPS (30 a 120 FPS) nos vídeos de Dezembro.
+  # Modelo: TensorRT FP32 (batch 128)
+  # ==============================================================================
+  - nome: "teste_1_framerate_30fps_dezembro"
+    model_path: "Modelos/dataset_v15/yolo26n/treino_normal/2026-07-18-H12-M59/weights/engine_models/best_fp32.engine"
+    tracker_config: "tracker_configs/dezembro/30FPS/2026-07-28-H05-M33/bytetrack_30FPS_dezembro.yaml"
+    test_dir: "mota_videos/dezembro/test/30FPS"
+    batch: 128
+    save_video: true
+
+  - nome: "teste_1_framerate_40fps_dezembro"
+    model_path: "Modelos/dataset_v15/yolo26n/treino_normal/2026-07-18-H12-M59/weights/engine_models/best_fp32.engine"
+    tracker_config: "tracker_configs/dezembro/40FPS/2026-07-28-H06-M00/bytetrack_40FPS_dezembro.yaml"
+    test_dir: "mota_videos/dezembro/test/40FPS"
+    batch: 128
+    save_video: true
+
+  - nome: "teste_1_framerate_50fps_dezembro"
+    model_path: "Modelos/dataset_v15/yolo26n/treino_normal/2026-07-18-H12-M59/weights/engine_models/best_fp32.engine"
+    tracker_config: "tracker_configs/dezembro/50FPS/2026-07-28-H06-M34/bytetrack_50FPS_dezembro.yaml"
+    test_dir: "mota_videos/dezembro/test/50FPS"
+    batch: 128
+    save_video: true
+
+  - nome: "teste_1_framerate_60fps_dezembro"
+    model_path: "Modelos/dataset_v15/yolo26n/treino_normal/2026-07-18-H12-M59/weights/engine_models/best_fp32.engine"
+    tracker_config: "tracker_configs/dezembro/60FPS/2026-07-28-H07-M07/bytetrack_60FPS_dezembro.yaml"
+    test_dir: "mota_videos/dezembro/test/60FPS"
+    batch: 128
+    save_video: true
+
+  - nome: "teste_1_framerate_100fps_dezembro"
+    model_path: "Modelos/dataset_v15/yolo26n/treino_normal/2026-07-18-H12-M59/weights/engine_models/best_fp32.engine"
+    tracker_config: "tracker_configs/dezembro/100FPS/2026-07-28-H07-M50/bytetrack_100FPS_dezembro.yaml"
+    test_dir: "mota_videos/dezembro/test/100FPS"
+    batch: 128
+    save_video: true
+
+  - nome: "teste_1_framerate_120fps_dezembro"
+    model_path: "Modelos/dataset_v15/yolo26n/treino_normal/2026-07-18-H12-M59/weights/engine_models/best_fp32.engine"
+    tracker_config: "tracker_configs/dezembro/120FPS/2026-07-28-H08-M37/bytetrack_120FPS_dezembro.yaml"
+    test_dir: "mota_videos/dezembro/test/120FPS"
+    batch: 128
+    save_video: true
+
+
+  # ==============================================================================
+  # Teste 2 (Iluminação/Hora - TensorRT FP32)
+  # Avaliação da iluminação/horários do dia (10h às 18h) nos vídeos de Março em 60 FPS.
+  # Modelo: TensorRT FP32 (batch 128)
+  # ==============================================================================
+  - nome: "teste_2_iluminacao_60fps_marco"
+    model_path: "Modelos/dataset_v15/yolo26n/treino_normal/2026-07-18-H12-M59/weights/engine_models/best_fp32.engine"
+    tracker_config: "tracker_configs/marco/60FPS/2026-07-28-H08-M50/bytetrack_60FPS_marco.yaml"
+    test_dir: "mota_videos/marco/test/60FPS"
+    batch: 128
+    save_video: true
+
+
+  # ==============================================================================
+  # Teste 3 (Precisão / Quantização TensorRT - FP32, FP16, INT8)
+  # Avaliação do impacto da precisão do modelo (FP32, FP16, INT8) no vídeo de Dezembro (60 FPS).
+  # Modelo: TensorRT (batch 128)
+  # ==============================================================================
+  - nome: "teste_3_precisao_fp32_dezembro_60fps"
+    model_path: "Modelos/dataset_v15/yolo26n/treino_normal/2026-07-18-H12-M59/weights/engine_models/best_fp32.engine"
+    tracker_config: "tracker_configs/dezembro/60FPS/2026-07-28-H07-M07/bytetrack_60FPS_dezembro.yaml"
+    test_dir: "mota_videos/dezembro/test/60FPS"
+    batch: 128
+    save_video: true
+
+  - nome: "teste_3_precisao_fp16_dezembro_60fps"
+    model_path: "Modelos/dataset_v15/yolo26n/treino_normal/2026-07-18-H12-M59/weights/engine_models/best_fp16.engine"
+    tracker_config: "tracker_configs/dezembro/60FPS/2026-07-28-H07-M07/bytetrack_60FPS_dezembro.yaml"
+    test_dir: "mota_videos/dezembro/test/60FPS"
+    batch: 128
+    save_video: true
+
+  - nome: "teste_3_precisao_int8_dezembro_60fps"
+    model_path: "Modelos/dataset_v15/yolo26n/treino_normal/2026-07-18-H12-M59/weights/engine_models/best_int8.engine"
+    tracker_config: "tracker_configs/dezembro/60FPS/2026-07-28-H07-M07/bytetrack_60FPS_dezembro.yaml"
+    test_dir: "mota_videos/dezembro/test/60FPS"
+    batch: 128
+    save_video: true

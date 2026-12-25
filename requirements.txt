@@ -1,0 +1,32 @@
+# As bibliotecas core (ultralytics, torch, numpy, pandas, scikit-learn, opencv)
+# já vêm embutidas na imagem oficial ultralytics/ultralytics:latest.
+# Aqui declaramos apenas as ferramentas adicionais necessárias para a pesquisa.
+
+# Evaluation & Metrics
+motmetrics>=1.4.0
+
+# Configuration & Utilities
+python-dotenv>=1.0.0
+gdown>=4.5.1
+imageio-ffmpeg>=0.5.1
+
+# Tracking & Inference
+sahi>=0.11.16
+norfair>=2.2.0
+nvidia-modelopt[onnx]>=0.44
+
+# GPU Monitoring
+nvitop>=1.7.0
+nvidia-ml-py==13.610.43
+
+# Hyperparameter & Architecture Tuning
+ray[tune]>=2.9.0
+bayesian-optimization>=1.4.3
+optuna>=4.0.0
+
+# TensorRT Engine Export & Quantization
+tensorrt>=11.0.0
+
+# Reporting & Tables
+fpdf2>=2.7.9
+tabulate==0.10.0

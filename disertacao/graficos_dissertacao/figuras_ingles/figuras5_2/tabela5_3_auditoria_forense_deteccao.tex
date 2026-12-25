@@ -1,0 +1,49 @@
+% ==========================================================================
+% DATA AUDIT AND FORENSIC TRACEABILITY — SUBSECTION 5.2
+% Title: Table 5.3: Frame-by-Frame Diagnostics in December (120 FPS)
+% Primary Audited Sources:
+%   • testes_gpu/yolo26n_custom/inferencia/batch_1/metricas_modelos_validacao.csv
+%   • testes_gpu/yolo26n_standard/inferencia/batch_1/metricas_modelos_validacao.csv
+%   • testes_gpu/execucao_suite_gpu.log
+%   • testes_raspberry/yolo26n_custom/inferencia/batch_1/metricas_modelos_validacao_hef.csv
+%   • testes_raspberry/yolo26n_standard/inferencia/batch_1/metricas_modelos_validacao_hef.csv
+%   • modelos_raspberry/yolo26n_custom_batch1_nivel_3.hef
+%   • modelos_raspberry/yolo26n_batch1_nivel_3.hef
+%   • modelos_raspberry/relatorio_cientifico_compilacao_hailo_dissertacao.md
+%   • testes_gpu/rtdetr_l/auditoria/dezembro_120fps/relatorio_auditoria_*.md
+%   • testes_gpu/rtdetr_l/auditoria/dezembro_120fps/recall_por_confianca.csv
+%   • testes_gpu/yolo26n_standard/auditoria/dezembro_120fps/relatorio_auditoria_*.md
+%   • testes_gpu/yolo26n_standard/auditoria/dezembro_120fps/recall_por_confianca.csv
+%   • testes_raspberry/yolo26n_standard/auditoria/dezembro_120fps/relatorio_auditoria_*.md
+%   • testes_raspberry/yolo26n_standard/auditoria/dezembro_120fps/recall_por_confianca.csv
+%   • testes_gpu/yolo26n_custom/auditoria/dezembro_120fps/relatorio_auditoria_*.md
+%   • testes_gpu/yolo26n_custom/auditoria/dezembro_120fps/recall_por_confianca.csv
+%   • testes_raspberry/yolo26n_custom/auditoria/dezembro_120fps/relatorio_auditoria_*.md
+%   • testes_raspberry/yolo26n_custom/auditoria/dezembro_120fps/recall_por_confianca.csv
+% 100% dynamically generated via Python scripts and comum.py module.
+% ==========================================================================
+\begin{table*}[tbp]
+    \centering
+    \small
+    \setlength{\tabcolsep}{4.0pt}
+    \caption[Frame-by-frame inspection and signal-to-noise ratio under open threshold]{Frame-by-frame inspection in December 2025 ($120\text{ FPS}$, $7,157$ frames, $6,815$ ground-truth annotations): signal-to-noise ratio under open threshold ($\tau = 0.01$) and post-ByteTrack retention. Rate, recall, and precision values are expressed as percentages (\%).}
+    \label{tab:auditoria_forense_deteccao}
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{l l c c c c c c c c}
+        \toprule
+        & & \multicolumn{5}{c}{\textbf{Raw Detector Output ($\tau = 0.01$)}} & \multicolumn{3}{c}{\textbf{Post-Tracker (ByteTrack)}} \\
+        \cmidrule(lr){3-7} \cmidrule(lr){8-10}
+        \textbf{Model} & \textbf{Plat.} & \shortstack{\textbf{Recall}\\\textbf{(\%)}} & \shortstack{\textbf{Prec.}\\\textbf{(\%)}} & \shortstack{\textbf{TP}\\\textbf{IoU}} & $\overline{\text{Conf}}_{\text{TP}}$ & $\overline{\text{Conf}}_{\text{FP}}$ & \textbf{TP} & \textbf{FP} & \shortstack{\textbf{FP Filter}\\\textbf{(\%)}} \\
+        \midrule
+        RT-DETR-l (Baseline) & GPU & 99.88 & \textbf{2.91}* & 0.6896 & 0.8014 & 0.0190 & 6,774 & 285 & 99.9 \\
+        YOLO26n Standard & GPU & 99.79 & 92.56 & 0.6905 & 0.7709 & 0.1523 & 6,776 & 103 & 81.2 \\
+        YOLO26n Standard & NPU INT8 & 99.81 & 91.47 & 0.6483 & 0.8316 & 0.1985 & 6,781 & 129 & 79.7 \\
+        YOLO26-Custom & GPU & 99.79 & 93.28 & 0.6877 & 0.8121 & 0.2549 & 6,767 & 187 & 61.8 \\
+        YOLO26-Custom & NPU INT8 & 99.79 & 94.29 & 0.6851 & 0.8129 & 0.2844 & 6,770 & 173 & 58.0 \\
+        \bottomrule
+    \end{tabular}%
+    }
+    \vskip 3pt
+    {\footnotesize\raggedright
+    \noindent *Fixed emission of 300 queries per frame with $\overline{\text{Conf}}_{\text{FP}} \approx 0.019$; under $\tau \ge 0.15$, precision reaches $93.81\%$. Evaluation performed on the continuous December 2025 MOT test segment (14:59:50).\par}
+\end{table*}

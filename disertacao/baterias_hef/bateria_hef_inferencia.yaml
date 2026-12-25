@@ -1,0 +1,35 @@
+# ==============================================================================
+# Bateria de Avaliação e Benchmark de Inferência (.hef) na Raspberry Pi (Hailo NPU)
+# Dataset: dataset_v20 (2.352 imagens de validação oficial)
+# Módulo: src/inferencia
+# Padronização Oficial: Batch 1 (Suporta inferência pontual e lotes dinâmicos)
+# ==============================================================================
+
+output_dir: "./disertacao/testes_raspberry"
+diretorio_exato: true
+download_dataset: "dataset_v20"
+data: "Datasets/em_treino/data.yaml"
+device: "hailo"
+conf_thres: 0.25
+
+# Resolução nativa compilada para NPU Hailo-8L (Stride 32 requirement)
+imgsz: 736
+imgsz_w: 736
+imgsz_h: 736
+
+testes:
+  # ==============================================================================
+  # 1. YOLO26n Standard Multi-Scale (P3, P4, P5 - 122 camadas, 2.38M params, 5.2 GFLOPs)
+  # Modelo Oficial Desacoplado (Mul_2 + Sigmoid) - Quantizadores INT8 Independentes
+  # ==============================================================================
+  - nome: "yolo26n_standard/inferencia/batch_1"
+    model_path: "disertacao/modelos_raspberry/yolo26n_batch1_nivel_3.hef"
+    batch_size: 1
+
+  # ==============================================================================
+  # 2. YOLO26-Custom P3-Only Single-Scale (36 camadas, 109K params, 1.9 GFLOPs)
+  # Modelo Oficial Convolucional Puro - Contexto Único (Single-Context)
+  # ==============================================================================
+  - nome: "yolo26n_custom/inferencia/batch_1"
+    model_path: "disertacao/modelos_raspberry/yolo26n_custom_batch1_nivel_3.hef"
+    batch_size: 1

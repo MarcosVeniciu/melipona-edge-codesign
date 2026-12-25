@@ -1,0 +1,46 @@
+# Configuração de Bateria Granular de Testes para Validação de Modelos Hailo-8L NPU (.hef)
+# Módulo: src/inferencia
+
+output_dir: "./resultados_avaliacao/validacao_hef_V16"
+download_dataset: "dataset_v16"
+device: "hailo"
+conf_thres: 0.25
+imgsz_w: 1280
+imgsz_h: 736
+width: 1280
+height: 736
+batch_size: 1
+
+testes:
+  - nome: "teste_hef_b1_n1"
+    model_path: "melipona-tracking/Modelos/dataset_v16/yolo26n/treino_normal/2026-07-30-H02-M13/weights/hef_model/dataset_16_yolo26n_1280x720_batch1_nivel_1.hef"
+    data: "Datasets/em_treino/data.yaml"
+    conf_thres: 0.25
+    imgsz_w: 1280
+    imgsz_h: 736
+    width: 1280
+    height: 736
+    batch_size: 1
+    device: "hailo"
+
+  - nome: "teste_hef_b1_n3"
+    model_path: "melipona-tracking/Modelos/dataset_v16/yolo26n/treino_normal/2026-07-30-H02-M13/weights/hef_model/dataset_16_yolo26n_1280x720_batch1_nivel_3.hef"
+    data: "Datasets/em_treino/data.yaml"
+    conf_thres: 0.25
+    imgsz_w: 1280
+    imgsz_h: 736
+    width: 1280
+    height: 736
+    batch_size: 1
+    device: "hailo"
+
+  - nome: "teste_hef_b1_n2"
+    model_path: "melipona-tracking/Modelos/dataset_v16/yolo26n/treino_normal/2026-07-30-H02-M13/weights/hef_model/dataset_16_yolo26n_1280x720_batch1_nivel_2.hef"
+    data: "Datasets/em_treino/data.yaml"
+    conf_thres: 0.25
+    imgsz_w: 1280
+    imgsz_h: 736
+    width: 1280
+    height: 736
+    batch_size: 1
+    device: "hailo"

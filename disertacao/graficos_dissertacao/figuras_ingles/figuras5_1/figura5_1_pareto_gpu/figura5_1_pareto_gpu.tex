@@ -1,0 +1,14 @@
+% ==========================================================================
+% LIGHTWEIGHT LATEX BLOCK FOR OVERLEAF — figura5_1_pareto_gpu
+% Directly imports the pre-compiled vector PDF, ensuring instant compilation
+% and preventing timeout errors on Overleaf.
+% The original TikZ source code is preserved in: figura5_1_pareto_gpu_fonte_tikz.tex
+% ==========================================================================
+\begin{figure*}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{figuras/figura5_1_pareto_gpu/figura5_1_pareto_gpu.pdf}
+    % If your figures are placed directly in the figuras/ root folder, use:
+    % \includegraphics[width=\textwidth]{figuras/figura5_1_pareto_gpu.pdf}
+    \caption[Pareto frontier between latency and mAP50 on RTX 5090 GPU]{Pareto frontier relating inference latency on NVIDIA RTX 5090 GPU ($B=1$, FP32) and $\text{mAP}_{50}$ for the bee and pollen classes, highlighting the low-latency edge candidate region ($\le 3.5\text{ ms}$).}
+    \label{fig:pareto_map_fps_gpu}
+\end{figure*}

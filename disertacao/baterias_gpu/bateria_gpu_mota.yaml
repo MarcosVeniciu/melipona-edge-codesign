@@ -1,0 +1,343 @@
+# ==============================================================================
+# Bateria de Avaliação MOTA e Rastreamento na GPU (CUDA / PyTorch)
+# Módulo: src/mota_eval/avaliar_mota_gpu.py
+# Tracker Base: ByteTrack Otimizado com track_buffer normalizado para 1 segundo
+# Arquivos de Tracker: disertacao/baterias_hef/tracker_config/
+#
+# Estrutura Experimental (20 ensaios):
+#   1. Comparativo Geral em Dezembro a 120 FPS (7 ensaios):
+#      - Grupo A (ROI 720x720): rtdetr-l, yolo11n, yolo26n (ROI), yolo26n_custom
+#      - Grupo B (Sem ROI): yolo26x (1280x720), yolo26n (1280x720), yolo26n (SAHI 640x640)
+#   2. Curva de Sensibilidade de FPS em Dezembro (10 ensaios):
+#      - yolo26n (ROI) e yolo26n_custom (ROI) em 30, 40, 50, 60 e 100 FPS
+#   3. Amostragem Mínima de Março a 120 FPS (3 ensaios):
+#      - yolo26n (ROI), yolo26n_custom (ROI) e rtdetr-l (Controle Domain Drift v19)
+# ==============================================================================
+
+output_dir: "./disertacao/testes_gpu"
+diretorio_exato: true
+device: "cuda:0"
+save_video: true
+
+# Configurações Globais de Entrada Direta ROI (720x720, 1 fatia por frame)
+slice_height: 720
+slice_width: 720
+overlap_height_ratio: 0.0
+overlap_width_ratio: 0.0
+
+# Filtragem de Borda por Truncamento de Área no Ground Truth
+# Descarta anotações de abelhas onde >= 80% do corpo foi cortado pelo enquadramento ROI (preserva visibilidade >= 20%)
+max_truncation: 0.80
+
+testes:
+  # ==============================================================================
+  # 1. COMPARATIVO GERAL EM DEZEMBRO A 120 FPS (7 ENSAIOS)
+  # ==============================================================================
+
+  # Ensaio 1: RT-DETR-L Transformer Baseline (Upper Bound em 720x720 ROI)
+  - nome: "rtdetr_l/mota_eval/dezembro_120fps"
+    model_path: "Modelos/dataset_v19/rtdetr-l/treino_normal/2026-09-25-H04-M39/weights/best.pt"
+    tracker_config: "disertacao/baterias_hef/tracker_config/bytetrack_120fps.yaml"
+    test_dir: "mota_videos/dezembro/test/120FPS"
+    batch: 1
+    save_video: true
+    roi: "200,0"                      # Recorte 720x720 centrado na entrada da colmeia
+    slice_height: 720
+    slice_width: 720
+    overlap_height_ratio: 0.0
+    overlap_width_ratio: 0.0
+    area_entrada: "413,413,551,551"  # Orifício de entrada no vídeo 1280x720
+    min_deslocamento: 30.0            # Deslocamento mínimo para classificação de fluxo
+    metodo_estatico: "dispersao"      # Filtragem estática por raio RMS de dispersão
+    min_raio_dispersao: 15.0
+    comparar_metodos: true            # Exporta comparativo tabular das 3 abordagens
+
+  # Ensaio 2: YOLO11n Baseline Geracional (Controle em 720x720 ROI)
+  - nome: "yolo11n/mota_eval/dezembro_120fps"
+    model_path: "Modelos/dataset_v20/yolo11n/treino_normal/2026-10-09-H09-M03/weights/best.pt"
+    tracker_config: "disertacao/baterias_hef/tracker_config/bytetrack_120fps.yaml"
+    test_dir: "mota_videos/dezembro/test/120FPS"
+    batch: 1
+    save_video: true
+    roi: "200,0"
+    slice_height: 720
+    slice_width: 720
+    overlap_height_ratio: 0.0
+    overlap_width_ratio: 0.0
+    area_entrada: "413,413,551,551"
+    min_deslocamento: 30.0
+    metodo_estatico: "dispersao"
+    min_raio_dispersao: 15.0
+    comparar_metodos: true
+
+  # Ensaio 3: YOLO26n Standard Multi-Scale (Referência FP32 PyTorch padrão, quantize=None, em 720x720 ROI)
+  - nome: "yolo26n_standard/mota_eval/dezembro_120fps"
+    model_path: "Modelos/dataset_v20/yolo26n/treino_normal/2026-10-09-H02-M52/weights/best.pt"
+    tracker_config: "disertacao/baterias_hef/tracker_config/bytetrack_120fps.yaml"
+    test_dir: "mota_videos/dezembro/test/120FPS"
+    batch: 1
+    save_video: true
+    roi: "200,0"
+    slice_height: 720
+    slice_width: 720
+    overlap_height_ratio: 0.0
+    overlap_width_ratio: 0.0
+    area_entrada: "413,413,551,551"
+    min_deslocamento: 30.0
+    metodo_estatico: "dispersao"
+    min_raio_dispersao: 15.0
+    comparar_metodos: true
+
+  # Ensaio 4: YOLO26-Custom P3-Only Single-Scale (Referência FP32 PyTorch padrão, quantize=None, em 720x720 ROI)
+  - nome: "yolo26n_custom/mota_eval/dezembro_120fps"
+    model_path: "Modelos/dataset_v20/yolo26n_custon_28082026/treino_normal/2026-10-09-H03-M04/weights/best.pt"
+    tracker_config: "disertacao/baterias_hef/tracker_config/bytetrack_120fps.yaml"
+    test_dir: "mota_videos/dezembro/test/120FPS"
+    batch: 1
+    save_video: true
+    roi: "200,0"
+    slice_height: 720
+    slice_width: 720
+    overlap_height_ratio: 0.0
+    overlap_width_ratio: 0.0
+    area_entrada: "413,413,551,551"
+    min_deslocamento: 30.0
+    metodo_estatico: "dispersao"
+    min_raio_dispersao: 15.0
+    comparar_metodos: true
+
+  # Ensaio 5: YOLO26x Frame Cheio 1280x720 (Teto CNN em Resolução Nativa - Sem ROI)
+  - nome: "yolo26x/mota_eval/dezembro_120fps"
+    model_path: "Modelos/dataset_v16/yolo26x/treino_normal/2026-10-09-H04-M13/weights/best.pt"
+    tracker_config: "disertacao/baterias_hef/tracker_config/bytetrack_120fps.yaml"
+    test_dir: "mota_videos/dezembro/test/120FPS"
+    batch: 1
+    save_video: true
+    slice_height: 720
+    slice_width: 1280                 # Frame nativo 1280x720 sem recorte
+    overlap_height_ratio: 0.0
+    overlap_width_ratio: 0.0
+    area_entrada: "413,413,551,551"  # Coordenadas nativas no quadro original
+    min_deslocamento: 30.0
+    metodo_estatico: "dispersao"
+    min_raio_dispersao: 15.0
+    comparar_metodos: true
+
+  # Ensaio 6: YOLO26n Frame Cheio 1280x720 (Controle de Resolução Nativa - Sem ROI)
+  - nome: "yolo26n_nativo/mota_eval/dezembro_120fps"
+    model_path: "Modelos/dataset_v16/yolo26n/treino_normal/2026-10-09-H08-M23/weights/best.pt"
+    tracker_config: "disertacao/baterias_hef/tracker_config/bytetrack_120fps.yaml"
+    test_dir: "mota_videos/dezembro/test/120FPS"
+    batch: 1
+    save_video: true
+    slice_height: 720
+    slice_width: 1280                 # Frame nativo 1280x720 sem recorte
+    overlap_height_ratio: 0.0
+    overlap_width_ratio: 0.0
+    area_entrada: "413,413,551,551"
+    min_deslocamento: 30.0
+    metodo_estatico: "dispersao"
+    min_raio_dispersao: 15.0
+    comparar_metodos: true
+
+  # Ensaio 7: YOLO26n Fatiamento SAHI 640x640 (Controle de Fatiamento SAHI - 6 fatias com 30% overlap)
+  - nome: "yolo26n_sahi/mota_eval/dezembro_120fps"
+    model_path: "Modelos/dataset_v15/yolo26n/treino_normal/2026-10-09-H09-M11/weights/best.pt"
+    tracker_config: "disertacao/baterias_hef/tracker_config/bytetrack_120fps.yaml"
+    test_dir: "mota_videos/dezembro/test/120FPS"
+    batch: 6                          # Processa as 6 fatias do frame em batch
+    save_video: true
+    slice_height: 640
+    slice_width: 640
+    overlap_height_ratio: 0.30
+    overlap_width_ratio: 0.30
+    area_entrada: "413,413,551,551"
+    min_deslocamento: 30.0
+    metodo_estatico: "dispersao"
+    min_raio_dispersao: 15.0
+    comparar_metodos: true
+
+  # ==============================================================================
+  # 2. CURVA DE SENSIBILIDADE DE FPS EM DEZEMBRO (10 ENSAIOS)
+  # Modelos: YOLO26n Standard e YOLO26-Custom em 30, 40, 50, 60 e 100 FPS (ROI 720x720)
+  # Pareando com a tabela gerada na NPU Hailo-8L
+  # ==============================================================================
+
+  # --- YOLO26n Standard (Multi-Scale) ---
+  - nome: "yolo26n_standard/mota_eval/dezembro_30fps"
+    model_path: "Modelos/dataset_v20/yolo26n/treino_normal/2026-10-09-H02-M52/weights/best.pt"
+    tracker_config: "disertacao/baterias_hef/tracker_config/bytetrack_30fps.yaml"
+    test_dir: "mota_videos/dezembro/test/30FPS"
+    batch: 1
+    save_video: true
+    roi: "200,0"
+    area_entrada: "413,413,551,551"
+    min_deslocamento: 30.0
+    metodo_estatico: "dispersao"
+    min_raio_dispersao: 15.0
+    comparar_metodos: true
+
+  - nome: "yolo26n_standard/mota_eval/dezembro_40fps"
+    model_path: "Modelos/dataset_v20/yolo26n/treino_normal/2026-10-09-H02-M52/weights/best.pt"
+    tracker_config: "disertacao/baterias_hef/tracker_config/bytetrack_40fps.yaml"
+    test_dir: "mota_videos/dezembro/test/40FPS"
+    batch: 1
+    save_video: true
+    roi: "200,0"
+    area_entrada: "413,413,551,551"
+    min_deslocamento: 30.0
+    metodo_estatico: "dispersao"
+    min_raio_dispersao: 15.0
+    comparar_metodos: true
+
+  - nome: "yolo26n_standard/mota_eval/dezembro_50fps"
+    model_path: "Modelos/dataset_v20/yolo26n/treino_normal/2026-10-09-H02-M52/weights/best.pt"
+    tracker_config: "disertacao/baterias_hef/tracker_config/bytetrack_50fps.yaml"
+    test_dir: "mota_videos/dezembro/test/50FPS"
+    batch: 1
+    save_video: true
+    roi: "200,0"
+    area_entrada: "413,413,551,551"
+    min_deslocamento: 30.0
+    metodo_estatico: "dispersao"
+    min_raio_dispersao: 15.0
+    comparar_metodos: true
+
+  - nome: "yolo26n_standard/mota_eval/dezembro_60fps"
+    model_path: "Modelos/dataset_v20/yolo26n/treino_normal/2026-10-09-H02-M52/weights/best.pt"
+    tracker_config: "disertacao/baterias_hef/tracker_config/bytetrack_60fps.yaml"
+    test_dir: "mota_videos/dezembro/test/60FPS"
+    batch: 1
+    save_video: true
+    roi: "200,0"
+    area_entrada: "413,413,551,551"
+    min_deslocamento: 30.0
+    metodo_estatico: "dispersao"
+    min_raio_dispersao: 15.0
+    comparar_metodos: true
+
+  - nome: "yolo26n_standard/mota_eval/dezembro_100fps"
+    model_path: "Modelos/dataset_v20/yolo26n/treino_normal/2026-10-09-H02-M52/weights/best.pt"
+    tracker_config: "disertacao/baterias_hef/tracker_config/bytetrack_100fps.yaml"
+    test_dir: "mota_videos/dezembro/test/100FPS"
+    batch: 1
+    save_video: true
+    roi: "200,0"
+    area_entrada: "413,413,551,551"
+    min_deslocamento: 30.0
+    metodo_estatico: "dispersao"
+    min_raio_dispersao: 15.0
+    comparar_metodos: true
+
+  # --- YOLO26-Custom (P3-Only Single-Scale) ---
+  - nome: "yolo26n_custom/mota_eval/dezembro_30fps"
+    model_path: "Modelos/dataset_v20/yolo26n_custon_28082026/treino_normal/2026-10-09-H03-M04/weights/best.pt"
+    tracker_config: "disertacao/baterias_hef/tracker_config/bytetrack_30fps.yaml"
+    test_dir: "mota_videos/dezembro/test/30FPS"
+    batch: 1
+    save_video: true
+    roi: "200,0"
+    area_entrada: "413,413,551,551"
+    min_deslocamento: 30.0
+    metodo_estatico: "dispersao"
+    min_raio_dispersao: 15.0
+    comparar_metodos: true
+
+  - nome: "yolo26n_custom/mota_eval/dezembro_40fps"
+    model_path: "Modelos/dataset_v20/yolo26n_custon_28082026/treino_normal/2026-10-09-H03-M04/weights/best.pt"
+    tracker_config: "disertacao/baterias_hef/tracker_config/bytetrack_40fps.yaml"
+    test_dir: "mota_videos/dezembro/test/40FPS"
+    batch: 1
+    save_video: true
+    roi: "200,0"
+    area_entrada: "413,413,551,551"
+    min_deslocamento: 30.0
+    metodo_estatico: "dispersao"
+    min_raio_dispersao: 15.0
+    comparar_metodos: true
+
+  - nome: "yolo26n_custom/mota_eval/dezembro_50fps"
+    model_path: "Modelos/dataset_v20/yolo26n_custon_28082026/treino_normal/2026-10-09-H03-M04/weights/best.pt"
+    tracker_config: "disertacao/baterias_hef/tracker_config/bytetrack_50fps.yaml"
+    test_dir: "mota_videos/dezembro/test/50FPS"
+    batch: 1
+    save_video: true
+    roi: "200,0"
+    area_entrada: "413,413,551,551"
+    min_deslocamento: 30.0
+    metodo_estatico: "dispersao"
+    min_raio_dispersao: 15.0
+    comparar_metodos: true
+
+  - nome: "yolo26n_custom/mota_eval/dezembro_60fps"
+    model_path: "Modelos/dataset_v20/yolo26n_custon_28082026/treino_normal/2026-10-09-H03-M04/weights/best.pt"
+    tracker_config: "disertacao/baterias_hef/tracker_config/bytetrack_60fps.yaml"
+    test_dir: "mota_videos/dezembro/test/60FPS"
+    batch: 1
+    save_video: true
+    roi: "200,0"
+    area_entrada: "413,413,551,551"
+    min_deslocamento: 30.0
+    metodo_estatico: "dispersao"
+    min_raio_dispersao: 15.0
+    comparar_metodos: true
+
+  - nome: "yolo26n_custom/mota_eval/dezembro_100fps"
+    model_path: "Modelos/dataset_v20/yolo26n_custon_28082026/treino_normal/2026-10-09-H03-M04/weights/best.pt"
+    tracker_config: "disertacao/baterias_hef/tracker_config/bytetrack_100fps.yaml"
+    test_dir: "mota_videos/dezembro/test/100FPS"
+    batch: 1
+    save_video: true
+    roi: "200,0"
+    area_entrada: "413,413,551,551"
+    min_deslocamento: 30.0
+    metodo_estatico: "dispersao"
+    min_raio_dispersao: 15.0
+    comparar_metodos: true
+
+  # ==============================================================================
+  # 3. AMOSTRAGEM MÍNIMA DE MARÇO A 120 FPS (3 ENSAIOS)
+  # Avaliação de Deriva de Domínio Sazonal (Iluminação e Rampa Externa)
+  # ==============================================================================
+
+  # Ensaio 18: YOLO26n Standard Multi-Scale em Março 120 FPS
+  - nome: "yolo26n_standard/mota_eval/marco_120fps"
+    model_path: "Modelos/dataset_v20/yolo26n/treino_normal/2026-10-09-H02-M52/weights/best.pt"
+    tracker_config: "disertacao/baterias_hef/tracker_config/bytetrack_120fps.yaml"
+    test_dir: "mota_videos/marco/test/120FPS"
+    batch: 1
+    save_video: true
+    roi: "200,0"
+    area_entrada: "230,309,368,376"  # Orifício de entrada de Março no vídeo 1280x720
+    min_deslocamento: 30.0
+    metodo_estatico: "dispersao"
+    min_raio_dispersao: 15.0
+    comparar_metodos: true
+
+  # Ensaio 19: YOLO26-Custom P3-Only Single-Scale em Março 120 FPS
+  - nome: "yolo26n_custom/mota_eval/marco_120fps"
+    model_path: "Modelos/dataset_v20/yolo26n_custon_28082026/treino_normal/2026-10-09-H03-M04/weights/best.pt"
+    tracker_config: "disertacao/baterias_hef/tracker_config/bytetrack_120fps.yaml"
+    test_dir: "mota_videos/marco/test/120FPS"
+    batch: 1
+    save_video: true
+    roi: "200,0"
+    area_entrada: "230,309,368,376"
+    min_deslocamento: 30.0
+    metodo_estatico: "dispersao"
+    min_raio_dispersao: 15.0
+    comparar_metodos: true
+
+  # Ensaio 20: RT-DETR-L em Março 120 FPS (Controle de Deriva sem Imagens de Fundo de Março)
+  - nome: "rtdetr_l/mota_eval/marco_120fps"
+    model_path: "Modelos/dataset_v19/rtdetr-l/treino_normal/2026-09-25-H04-M39/weights/best.pt"
+    tracker_config: "disertacao/baterias_hef/tracker_config/bytetrack_120fps.yaml"
+    test_dir: "mota_videos/marco/test/120FPS"
+    batch: 1
+    save_video: true
+    roi: "200,0"
+    area_entrada: "230,309,368,376"
+    min_deslocamento: 30.0
+    metodo_estatico: "dispersao"
+    min_raio_dispersao: 15.0
+    comparar_metodos: true

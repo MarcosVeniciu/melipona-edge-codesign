@@ -1,0 +1,14 @@
+{
+  "timestamp": "2026-10-14 01:56:37",
+  "model_path": "/home/marcos.veniciu/melipona-tracking/Modelos/dataset_v20/yolo26n/treino_normal/2026-10-09-H02-M52/weights/best.pt",
+  "formato": "pt",
+  "gops": 5.2,
+  "gops_origem": "Informado manualmente via CLI (--gops)",
+  "device": "cuda:0",
+  "tempo_inferencia_sec": 50.905,
+  "video_path": "/home/marcos.veniciu/melipona-tracking/mota_videos/dezembro/test/120FPS/2025_12_12_h14_M59_S50_120FPS.mp4",
+  "total_frames": 7157,
+  "output_dir": "/home/marcos.veniciu/melipona-tracking/disertacao/testes_gpu/yolo26n_standard/auditoria/dezembro_120fps",
+  "slice_width": 720,
+  "slice_height": 720
+}

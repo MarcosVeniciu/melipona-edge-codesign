@@ -1,0 +1,20 @@
+tracker_name: bytetrack
+tracker_config:
+  metodo_pos: WBF
+  iou_thresh_manual: 0.2199
+  min_conf_pre_tracking: 0.1
+  byte_track_thresh: 0.376
+  byte_match_thresh: 0.9223
+  limiar_movimento_estatico: 34.33
+metrics:
+  hota: 58.05
+  deta: 61.22
+  assa: 55.05
+  loca: 70.76
+  mota: 85.71
+  idf1: 84.62
+meta:
+  fps: '40'
+  mes: dezembro
+  video_file: 2025_12_12_h14_M59_S50_40FPS.mp4
+  model_path: best.pt

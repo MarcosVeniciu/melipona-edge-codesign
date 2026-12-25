@@ -1,0 +1,62 @@
+# ==============================================================================
+# Bateria de Auditoria Forense de Detecção e Rastreamento
+# Módulo: src/auditorias
+# ==============================================================================
+
+output_dir: "./resultados_auditoria_artigo"
+diretorio_exato: true
+device: "cuda:0"
+
+# Recorte ROI e Análise de Fluxo
+roi: "200,0"                      # Recorte 720x720 a partir de (x0=200, y0=0)
+area_entrada: "413,413,551,551"  # Coordenadas no vídeo original (x1, y1, x2, y2)
+min_deslocamento: 30.0            # Deslocamento euclidiano mínimo (px)
+
+# Fatiamento SAHI
+slice_height: 720
+slice_width: 720
+overlap_h: 0.0
+overlap_w: 0.0
+
+# Limiares Forenses de Auditoria
+conf_audit: 0.01                 # Inferência em ultra-baixa confiança para capturar todas as predições
+iou_nms: 0.50                    # Deduplicação NMS entre predições brutas
+iou_match: 0.30                  # Matching Húngaro de bipartite matching Predição ↔ GT
+
+# Diagnósticos Visuais e Câmera Lenta
+salvar_video: true               # Vídeo completo anotado com tracking + GT + HUD de fluxo
+slow_motion: 12.0                # 1/12x de velocidade (120 FPS reproduzido a 10 FPS)
+mostrar_gt: true                 # Caixas do Ground Truth em verde limão
+salvar_videos_id: true           # Clipes individuais em slow-motion por abelha (GT ID real)
+margem_video_id: 30              # Margem de frames antes/depois da vida do GT ID
+salvar_frames_falha: true        # Recortes PNG anotados com zoom 3x de misses ou baixa confiança
+gerar_graficos_html: true        # Dashboards interativos Plotly HTML do ciclo de vida
+
+testes:
+  # ------------------------------------------------------------------------------
+  # 1. RT-DETR-L (Dataset V19) - 120 FPS Dezembro
+  # ------------------------------------------------------------------------------
+  - nome: "rtdetr_l_120fps_dezembro"
+    model_path: "Modelos/dataset_v19/rtdetr-l/treino_normal/2026-09-25-H04-M39/weights/best.pt"
+    tracker_config: "tracker_configs/dezembro/120FPS/2026-07-28-H08-M37/bytetrack_120FPS_dezembro.yaml"
+    video_dir: "mota_videos/dezembro/test/120FPS"
+    batch_size: 32
+
+  # ------------------------------------------------------------------------------
+  # 2. YOLO26n (Dataset V19) - 120 FPS Dezembro
+  # ------------------------------------------------------------------------------
+  - nome: "yolo26n_120fps_dezembro"
+    model_path: "Modelos/dataset_v19/yolo26n/treino_normal/2026-09-25-H05-M02/weights/best.pt"
+    tracker_config: "tracker_configs/dezembro/120FPS/2026-07-28-H08-M37/bytetrack_120FPS_dezembro.yaml"
+    video_dir: "mota_videos/dezembro/test/120FPS"
+    batch_size: 64
+
+  # ------------------------------------------------------------------------------
+  # 3. YOLO26n Custom Hailo NPU (.hef) - 120 FPS Dezembro
+  # ------------------------------------------------------------------------------
+  - nome: "yolo26n_custom_hef_dezembro"
+    model_path: "disertacao/modelos_raspberry/yolo26n_custom_batch1_nivel_3.hef"
+    tracker_config: "tracker_configs/dezembro/120FPS/2026-07-28-H08-M37/bytetrack_120FPS_dezembro.yaml"
+    video_dir: "mota_videos/dezembro/test/120FPS"
+    batch_size: 1
+    gops: 2.87

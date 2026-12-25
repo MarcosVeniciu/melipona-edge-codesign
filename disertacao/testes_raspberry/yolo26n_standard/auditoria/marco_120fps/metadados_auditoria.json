@@ -1,0 +1,14 @@
+{
+  "timestamp": "2026-10-13 11:06:16",
+  "model_path": "/home/pi5/Desktop/melipona-tracking/disertacao/modelos_raspberry/yolo26n_batch1_nivel_3.hef",
+  "formato": "hef",
+  "gops": 5.2,
+  "gops_origem": "Informado manualmente via CLI (--gops)",
+  "device": "hailo",
+  "tempo_inferencia_sec": 21.757,
+  "video_path": "/home/pi5/Desktop/melipona-tracking/mota_videos/marco/test/120FPS/12h00_Sol_a_Pino_120fps/12h00_Sol_a_Pino_120fps.mp4",
+  "total_frames": 1200,
+  "output_dir": "/home/pi5/Desktop/melipona-tracking/disertacao/testes_raspberry/yolo26n_standard/auditoria/marco_120fps",
+  "slice_width": 720,
+  "slice_height": 720
+}

@@ -1,0 +1,18 @@
+# Configuração de Bateria Granular de Testes para GPU (NVIDIA TensorRT)
+# Experimento: Avaliação do Impacto da Precisão do Modelo (FP32, FP16, INT8), Frame Rate (30 a 120 FPS) e Iluminação (Março)
+output_dir: "./resultados_mota_gpu_v14"
+save_video: true
+device: "cuda:0"
+
+testes:
+  # ==============================================================================
+  # Teste 1 (Iluminação/Hora - TensorRT FP32)
+  # Avaliação da iluminação/horários do dia (10h às 18h) nos vídeos de Março em 60 FPS.
+  # Modelo: TensorRT FP32 (batch 128), que não recebeu os 4% de imagens de março
+  # ==============================================================================
+  - nome: "teste_1_iluminacao_60fps_marco_sem_4_porcento"
+    model_path: "melipona-tracking/Modelos/dataset_v14/yolo26n/treino_normal/2026-07-16-H20-M41/weights/best.pt"
+    tracker_config: "tracker_configs/marco/60FPS/2026-07-28-H08-M50/bytetrack_60FPS_marco.yaml"
+    test_dir: "mota_videos/marco/test/60FPS"
+    batch: 128
+    save_video: true 

@@ -1,0 +1,34 @@
+# Configuração de Bateria Granular de Testes para Validação de Modelos Hailo-8L NPU (.hef)
+# Módulo: src/inferencia
+
+output_dir: "./resultados_avaliacao/validacao_hef"
+download_dataset: "dataset_v15"
+device: "hailo"
+conf_thres: 0.25
+imgsz: 640
+batch_size: 1
+
+testes:
+  - nome: "teste_hef_b1_n1"
+    model_path: "Modelos/dataset_v15/yolo26n/treino_normal/2026-07-18-H12-M59/weights/hef_model/yolo26n_batch1_nivel_1.hef"
+    data: "Datasets/em_treino/data.yaml"
+    conf_thres: 0.25
+    imgsz: 640
+    batch_size: 1
+    device: "hailo"
+
+  - nome: "teste_hef_b1_n3"
+    model_path: "Modelos/dataset_v15/yolo26n/treino_normal/2026-07-18-H12-M59/weights/hef_model/yolo26n_batch1_nivel_3.hef"
+    data: "Datasets/em_treino/data.yaml"
+    conf_thres: 0.25
+    imgsz: 640
+    batch_size: 1
+    device: "hailo"
+
+  - nome: "teste_hef_b1_n2"
+    model_path: "Modelos/dataset_v15/yolo26n/treino_normal/2026-07-18-H12-M59/weights/hef_model/yolo26n_batch1_nivel_2.hef"
+    data: "Datasets/em_treino/data.yaml"
+    conf_thres: 0.25
+    imgsz: 640
+    batch_size: 1
+    device: "hailo"

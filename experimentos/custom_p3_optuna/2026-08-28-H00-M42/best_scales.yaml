@@ -1,0 +1,6 @@
+best_trial_id: 0
+fitness_score: 0.8161349438181551
+scales:
+  depth: 0.5
+  width: 0.25
+  max_channels: 1024

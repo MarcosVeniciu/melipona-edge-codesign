@@ -1,0 +1,7 @@
+origem: "roboflow"
+workspace: "ufvmestrado"
+project: "abelhas-v4"
+version: 11
+format: "yolo26"
+descricao: "Versão com mais amostras de polen e background, redimensionadas para 640x640"
+

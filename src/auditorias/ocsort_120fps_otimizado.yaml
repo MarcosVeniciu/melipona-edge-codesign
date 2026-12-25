@@ -1,0 +1,25 @@
+tracker_name: ocsort
+tracker_config:
+  metodo_pos: nms
+  iou_thresh_manual: 0.30
+  min_conf_pre_tracking: 0.15
+  ocsort_det_thresh: 0.35
+  ocsort_max_age: 120
+  ocsort_iou_threshold: 0.30
+  ocsort_delta_t: 3
+  ocsort_inertia: 0.20
+  ocsort_use_byte: true
+  limiar_movimento_estatico: 3.2938
+  area_entrada: "413,413,551,551"  # [x1, y1, x2, y2] no vídeo original (1280x720)
+meta:
+  fps: 120
+  mes: dezembro
+  origem: "Auditoria forense do RT-DETR — OC-SORT com NMS 0.30"
+  descricao: >
+    Configuração do OC-SORT (Observation-Centric SORT) otimizada para 120 FPS:
+    - min_conf_pre_tracking: 0.15 para garantir o mesmo pool de detecções auditadas.
+    - ocsort_det_thresh: 0.35 para primeira associação de alta confiança.
+    - ocsort_max_age: 120 frames (1 segundo a 120 FPS) para tolerar oclusões transitórias.
+    - ocsort_iou_threshold: 0.30 para associação geométrica estável (evita roubo de IDs).
+    - ocsort_inertia: 0.20 pondera a direção do vetor de observação (Observation-Centric Momentum).
+    - ocsort_use_byte: true combina o mecanismo de duas etapas com momento de observação.

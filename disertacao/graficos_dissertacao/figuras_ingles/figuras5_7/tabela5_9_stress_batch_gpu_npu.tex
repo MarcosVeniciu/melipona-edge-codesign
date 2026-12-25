@@ -1,0 +1,106 @@
+% ==========================================================================
+% DATA AUDIT AND FORENSIC TRACEABILITY — SUBSECTION 5.7
+% Title: Table 5.9: Batch Scalability and Telemetry on Hailo-8L NPU
+% Primary Audited Sources:
+%   • testes_gpu/stress_gpu/throughput/resultado_throughput_gpu.csv
+%   • testes_raspberry/stress_npu/throughput/metricas_stress_yolo26n_custom_batch1_nivel_3.csv
+%   • testes_raspberry/stress_npu/throughput/metricas_stress_yolo26n_batch1_nivel_3.csv
+%   • testes_raspberry/stress_npu/termico_energia_custom/metricas_stress_yolo26n_custom_batch1_nivel_3.csv
+%   • testes_raspberry/stress_npu/termico_energia_standard/metricas_stress_yolo26n_batch1_nivel_3.csv
+%   • modelos_raspberry/yolo26n_custom_batch1_nivel_3.hef
+%   • modelos_raspberry/yolo26n_batch1_nivel_3.hef
+% 100% dynamically generated via Python scripts and comum.py module.
+% ==========================================================================
+\begin{table*}[tbp]
+    \centering
+    \small
+    \setlength{\tabcolsep}{5.5pt}
+    \caption[Batch scalability, throughput, and efficiency on the Hailo-8L NPU]{Batch scalability (\textit{Batching}), throughput, thermal regime, and energy efficiency on the Hailo-8L NPU ($B \in [1, 120]$).}
+    \label{tab:stress_batch_npu}
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{c r r c c r r l}
+        \toprule
+        \shortstack{\textbf{Batch}\\\textbf{Size ($B$)}} & 
+        \shortstack{\textbf{Throughput}\\\textbf{[FPS]}} & 
+        \shortstack{\textbf{Latency}\\\textbf{[ms/frm]}} & 
+        \shortstack{\textbf{NPU Temp.}\\\textbf{[$^\circ$C]}} & 
+        \shortstack{\textbf{SoC Temp.}\\\textbf{[$^\circ$C]}} & 
+        \shortstack{\textbf{Power}\\\textbf{[W]}} & 
+        \shortstack{\textbf{Efficiency}\\\textbf{[FPS/W]}} & 
+        \textbf{Operating Regime / Diagnosis} \\
+        \midrule
+        \multicolumn{8}{l}{\textit{\textbf{YOLO26-Custom (INT8)} --- $P_3$-Only Topology, Single-Context Synthesis ($1.9\text{ GFLOPs}$, $3.01\text{ MB}$ / $2.87\text{ MiB}$)}} \\
+        \addlinespace[2pt]
+        1   & \textbf{206.6}     & 4.84   & 39.9   & 55.3   & 2.84   & 72.9    & Real-Time Streaming ($> 120\text{ FPS}$) \\
+        8   & 344.0              & 2.91   & 40.4   & 54.4   & 2.94   & 116.9   & Edge \textit{Knee Point} \\
+        16  & 377.4              & 2.65   & 40.7   & 53.8   & 3.46   & 108.9   & Stable Intermediate Batch \\
+        32  & 388.9              & 2.57   & 41.0   & 53.8   & 3.06   & 127.0   & High Energy Efficiency \\
+        42  & 345.2              & 2.90   & 41.2   & 55.1   & 3.80   & 90.9    & Operational \\
+        60  & 370.2              & 2.70   & 41.5   & 53.7   & 3.22   & 115.1   & Stable Pipeline Saturation \\
+        90  & \textbf{479.6}     & \textbf{2.09} & 41.7   & 53.8   & 2.83   & \textbf{169.6} & \textbf{Maximum NPU Throughput Peak} \\
+        120 & 373.7              & 2.68   & 41.9   & 54.7   & 3.29   & 113.6   & Max Evaluated Batch (No Throttling) \\
+        \midrule
+        \multicolumn{8}{l}{\textit{\textbf{YOLO26n Standard (INT8)} --- $P_3$--$P_5$ Topology, Binary $B=1$: 4 Contexts ($5.2\text{ GFLOPs}$, $13.45\text{ MB}$ / $12.83\text{ MiB}$)}} \\
+        \addlinespace[2pt]
+        1   & 56.7               & 17.63  & 41.6   & 53.5   & 2.49   & 22.8    & Insufficient for Native $120\text{ FPS}$ \\
+        8   & 60.9               & 16.41  & 41.9   & 53.1   & 3.07   & 19.9    & SRAM Context-Switch Bottleneck (4 Ctx) \\
+        16  & 64.8               & 15.44  & 42.1   & 52.4   & 3.00   & 21.6    & SRAM Context-Switch Bottleneck (4 Ctx) \\
+        32  & 65.4               & 15.29  & 42.1   & 52.2   & 2.88   & 22.7    & SRAM Context-Switch Bottleneck (4 Ctx) \\
+        42  & 64.5               & 15.50  & 42.2   & 52.2   & 2.80   & 23.0    & SRAM Context-Switch Bottleneck (4 Ctx) \\
+        60  & 61.9               & 16.14  & 42.2   & 52.4   & 2.97   & 20.9    & SRAM Context-Switch Bottleneck (4 Ctx) \\
+        90  & 79.6               & 12.56  & 42.3   & 51.4   & 2.43   & 32.7    & \textit{Multi-Context} Peak ($1.40\times$ Gain) \\
+        120 & 61.5               & 16.25  & 42.3   & 52.1   & 2.48   & 24.8    & Limited by 4-context switching \\
+        \bottomrule
+    \end{tabular}%
+    }
+    \vspace{1.5mm}
+    \parbox{\textwidth}{\footnotesize \textit{Note:} Trials conducted on a Raspberry Pi 5 (16\,GB LPDDR4X) coupled to the Raspberry Pi M.2 HAT+ (Hailo-8L M.2 2242) under controlled ambient temperature. NPU/SoC temperatures and PMIC DA9091 bus power were collected via continuous telemetry ($2.83\text{--}3.80\,\text{W}$ in short Custom bursts; $2.11\text{--}3.50\,\text{W}$ in $600\,\text{s}$ continuous Custom stress and $2.14\text{--}2.71\,\text{W}$ in $600\,\text{s}$ Standard stress, distinct from $3.07\,\text{W}$ in short $B=8$ burst), confirming zero \textit{thermal throttling}.}
+\end{table*}
+
+
+
+
+% ==========================================================================
+% DATA AUDIT AND FORENSIC TRACEABILITY — SUBSECTION 5.7
+% Title: Table 5.10 (GPU): Batch Scalability and Memory Limits on RTX 5090 GPU
+% Primary Audited Sources:
+%   • testes_gpu/stress_gpu/throughput/resultado_throughput_gpu.csv
+%   • testes_raspberry/stress_npu/throughput/metricas_stress_yolo26n_custom_batch1_nivel_3.csv
+%   • testes_raspberry/stress_npu/throughput/metricas_stress_yolo26n_batch1_nivel_3.csv
+%   • testes_raspberry/stress_npu/termico_energia_custom/metricas_stress_yolo26n_custom_batch1_nivel_3.csv
+%   • testes_raspberry/stress_npu/termico_energia_standard/metricas_stress_yolo26n_batch1_nivel_3.csv
+%   • modelos_raspberry/yolo26n_custom_batch1_nivel_3.hef
+%   • modelos_raspberry/yolo26n_batch1_nivel_3.hef
+% 100% dynamically generated via Python scripts and comum.py module.
+% ==========================================================================
+\begin{table*}[tbp]
+    \centering
+    \small
+    \setlength{\tabcolsep}{5.0pt}
+    \caption[Batch scalability, throughput, and VRAM limits on the RTX 5090 GPU]{Batch scalability (\textit{Batching}), throughput, and VRAM memory limits on the NVIDIA RTX 5090 GPU ($B \in [1, 1024]$, FP32).}
+    \label{tab:stress_batch_gpu}
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{c r r r r r r l}
+        \toprule
+        \multirow{2}{*}{\shortstack{\textbf{Batch}\\\textbf{($B$)}}} & 
+        \multicolumn{2}{c}{\textbf{YOLO26-Custom (FP32)}} & 
+        \multicolumn{2}{c}{\textbf{YOLO26n Standard (FP32)}} & 
+        \multicolumn{2}{c}{\textbf{RT-DETR-l (FP32)}} & 
+        \multirow{2}{*}{\textbf{Memory Diagnosis / Load Regime}} \\
+        \cmidrule(lr){2-3} \cmidrule(lr){4-5} \cmidrule(lr){6-7}
+        & \textbf{Throughp. [FPS]} & \textbf{Lat. [ms]} & \textbf{Throughp. [FPS]} & \textbf{Lat. [ms]} & \textbf{Throughp. [FPS]} & \textbf{Lat. [ms]} & \\
+        \midrule
+        1    & 579.9 & 1.72 & 268.1 & 3.73 & 127.4 & 7.85 & Online Streaming Mode (Single Pass) \\
+        4    & 1,176.1 & 0.85 & 733.0 & 1.36 & 231.3 & 4.32 & Linear Throughput Scaling \\
+        8    & \textbf{1,216.9} & \textbf{0.82} & \textbf{946.0} & \textbf{1.06} & \textbf{233.2} & \textbf{4.29} & \textbf{Global \textit{Knee Point} (SM Saturation)} \\
+        32   & 1,029.0 & 0.97 & 879.8 & 1.14 & 194.2 & 5.15 & PCIe Memory Bus Saturation \\
+        128  & 934.4 & 1.07 & 794.6 & 1.26 & 185.8 & 5.38 & Max Stable Batch for RT-DETR-l \\
+        256  & 927.8 & 1.08 & 774.8 & 1.29 & \multicolumn{2}{c}{\textcolor{red!70!black}{\textit{Failure (RuntimeError)}}} & RT-DETR-l \texttt{RuntimeError} (CNNs stable) \\
+        512  & 881.7 & 1.13 & 735.5 & 1.36 & \multicolumn{2}{c}{\textcolor{red!70!black}{\textit{Failure (RuntimeError)}}} & Max Stable Batch for CNNs \\
+        1024 & \multicolumn{2}{c}{\textcolor{red!70!black}{\textit{Failure (RuntimeError)}}} & \multicolumn{2}{c}{\textcolor{red!70!black}{\textit{Failure (RuntimeError)}}} & \multicolumn{2}{c}{\textcolor{red!70!black}{\textit{Failure (RuntimeError)}}} & CNNs \texttt{RuntimeError} ($B \ge 1024$) \\
+        \bottomrule
+    \end{tabular}%
+    }
+    \vspace{1.5mm}
+    \parbox{\textwidth}{\footnotesize \textit{Note:} Single-precision floating-point (FP32) trials executed under native PyTorch with CUDA using $256\text{--}512$ synthetic frames according to batch multiple ($300, 296, 288, 256, 512$). Rows marked \textit{Failure (RuntimeError)} reflect the exact status logged in the throughput CSV (without preserved exception trace; CNNs ran stably up to $B=512$). Power ($\approx 350\text{--}450\,\text{W}$) and peak efficiency ($\approx 2.71\,\text{FPS/W}$ at $B=8$) are nominal workstation TDP estimates (NVML telemetry failed with \texttt{version mismatch}).}
+\end{table*}

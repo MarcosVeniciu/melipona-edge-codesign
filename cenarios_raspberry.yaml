@@ -1,0 +1,92 @@
+# Configuração de Cenários de Benchmark para Raspberry Pi + Hailo-8/8L
+
+cenarios:
+  - nome: "RPi_120FPS"
+    frame_rate: 120
+    ram_limite_mb: 8192
+    gpu_memoria_mb: 0
+    cpu_cores: 4
+    duracao_stress_segundos: 60
+    video_loop: true
+    video_path: "mota_videos/marco/test/120FPS/10h00_Manhã_Alta_120fps/10h00_Manhã_Alta_120fps.mp4"
+    sahi:
+      slice_size: 416
+      overlap_ratio: 0.3
+    tracker_yaml: "mota_videos/marco/validation/120FPS/tracker_120FPS_marco.yaml"
+    model_path: "Modelos/yolo26n.hef"
+    device: "hailo"
+
+  - nome: "RPi_100FPS"
+    frame_rate: 100
+    ram_limite_mb: 8192
+    gpu_memoria_mb: 0
+    cpu_cores: 4
+    duracao_stress_segundos: 60
+    video_loop: true
+    video_path: "mota_videos/marco/test/120FPS/10h00_Manhã_Alta_120fps/10h00_Manhã_Alta_120fps.mp4"
+    sahi:
+      slice_size: 416
+      overlap_ratio: 0.3
+    tracker_yaml: "mota_videos/marco/validation/100FPS/tracker_100FPS_marco.yaml"
+    model_path: "Modelos/yolo26n.hef"
+    device: "hailo"
+
+  - nome: "RPi_60FPS"
+    frame_rate: 60
+    ram_limite_mb: 8192
+    gpu_memoria_mb: 0
+    cpu_cores: 4
+    duracao_stress_segundos: 60
+    video_loop: true
+    video_path: "mota_videos/marco/test/120FPS/10h00_Manhã_Alta_120fps/10h00_Manhã_Alta_120fps.mp4"
+    sahi:
+      slice_size: 416
+      overlap_ratio: 0.3
+    tracker_yaml: "mota_videos/marco/validation/60FPS/tracker_60FPS_marco.yaml"
+    model_path: "Modelos/yolo26n.hef"
+    device: "hailo"
+
+  - nome: "RPi_50FPS"
+    frame_rate: 50
+    ram_limite_mb: 8192
+    gpu_memoria_mb: 0
+    cpu_cores: 4
+    duracao_stress_segundos: 60
+    video_loop: true
+    video_path: "mota_videos/marco/test/120FPS/10h00_Manhã_Alta_120fps/10h00_Manhã_Alta_120fps.mp4"
+    sahi:
+      slice_size: 416
+      overlap_ratio: 0.3
+    tracker_yaml: "mota_videos/marco/validation/50FPS/tracker_50FPS_marco.yaml"
+    model_path: "Modelos/yolo26n.hef"
+    device: "hailo"
+
+  - nome: "RPi_40FPS"
+    frame_rate: 40
+    ram_limite_mb: 8192
+    gpu_memoria_mb: 0
+    cpu_cores: 4
+    duracao_stress_segundos: 60
+    video_loop: true
+    video_path: "mota_videos/marco/test/120FPS/10h00_Manhã_Alta_120fps/10h00_Manhã_Alta_120fps.mp4"
+    sahi:
+      slice_size: 416
+      overlap_ratio: 0.3
+    tracker_yaml: "mota_videos/marco/validation/40FPS/tracker_40FPS_marco.yaml"
+    model_path: "Modelos/yolo26n.hef"
+    device: "hailo"
+
+  - nome: "RPi_30FPS"
+    frame_rate: 30
+    ram_limite_mb: 8192
+    gpu_memoria_mb: 0
+    cpu_cores: 4
+    duracao_stress_segundos: 60
+    video_loop: true
+    video_path: "mota_videos/marco/test/120FPS/10h00_Manhã_Alta_120fps/10h00_Manhã_Alta_120fps.mp4"
+    sahi:
+      slice_size: 416
+      overlap_ratio: 0.3
+    tracker_yaml: "mota_videos/marco/validation/30FPS/tracker_30FPS_marco.yaml"
+    model_path: "Modelos/yolo26n.hef"
+    device: "hailo"

@@ -1,0 +1,38 @@
+# ==============================================================================
+# Bateria Oficial de Teste de Estresse 2 (Custom): Perfil Térmico e Consumo
+# Modelo: YOLO26-Custom P3-Only (36 camadas, 1.9 GFLOPs)
+# Módulo: src/teste_stress_NPU
+# Objetivo: Medir com máxima fidelidade científica a temperatura em regime
+#           permanente e a potência elétrica (Watts / Joules) para o modelo Custom.
+# ==============================================================================
+
+output_dir: "./disertacao/testes_raspberry/stress_npu/termico_energia_custom"
+images_dir: "Datasets/em_treino/valid/images"
+
+# Regime Permanente: Executa cada ensaio em loop contínuo de inferência por 10 minutos
+# para garantir que a curva térmica de silício e dissipador atinja o equilíbrio estável.
+duracao_teste_minutos: 10
+
+# Temperatura de Segurança de Hardware (Thermal Cutoff / Fail-Safe):
+# Interrompe o ensaio imediatamente caso a NPU Hailo ou CPU SoC atinja 80.0°C para proteger o hardware.
+temperatura_seguranca_c: 80.0
+
+# Protocolo Térmico: Telemetria contínua sem bloqueio artificial de cooldown.
+# A NPU opera em dissipação passiva (HAT superior sem ventoinha direta), enquanto a CPU possui Active Cooler.
+# O monitoramento registra continuamente: temperatura inicial (idle frio), mínima, máxima e média ao longo de todo o estresse.
+protocolo_resfriamento:
+  habilitado: false
+  tempo_espera_minutos: 0
+  temperatura_base_alvo_c: 45.0
+  intervalo_checagem_segundos: 10
+
+# 5 Pontos de Teste Selecionados (Mapeamento Térmico por Carga)
+batches: [1, 16, 32, 60, 120]
+
+modelos:
+  # ==============================================================================
+  # 1. YOLO26-Custom P3-Only (36 camadas, 1.9 GFLOPs - Contexto Único, Baixa Dissipação)
+  # ==============================================================================
+  - nome: "yolo26n_custom_termico"
+    model_path: "disertacao/modelos_raspberry/yolo26n_custom_batch1_nivel_3.hef"
+    batches: [1, 16, 32, 60, 120]

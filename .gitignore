@@ -1,0 +1,29 @@
+# Python environments & bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+.venv_mota/
+.venv_raspberry/
+env/
+venv/
+mota_venv/
+venv_mota/
+.env
+.pytest_cache/
+
+# Local IDE & notebook checkpoints
+.ipynb_checkpoints/
+.vscode/
+.idea/
+
+# Temporary training/evaluation caches (weights, videos, and reports in this repo ARE tracked)
+Datasets/em_treino/
+runs/
+*.cache
+*.bak
+temp_sahi_tuning/
+temp_sahi_eval/
+temp_sahi_marco/
+temp_sahi_dezembro/
+hailort.log

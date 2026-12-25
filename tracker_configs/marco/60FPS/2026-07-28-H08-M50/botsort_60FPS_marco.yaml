@@ -1,0 +1,68 @@
+tracker_name: botsort
+tracker_config:
+  metodo_pos: nenhum
+  iou_thresh_manual: 0.3869
+  min_conf_pre_tracking: 0.6
+  botsort_track_high_thresh: 0.6
+  botsort_track_buffer: 10
+  botsort_match_thresh: 0.6089
+  limiar_movimento_estatico: 4.5957
+score_robust: 54.39
+mu_score: 106.63
+std_score: 52.24
+metrics:
+  hota: 50.67
+  deta: 49.64
+  assa: 53.52
+  loca: 63.71
+  mota: 55.96
+  idf1: 72.24
+metrics_por_cena:
+  11h:
+    hota: 38.02
+    deta: 27.04
+    assa: 53.88
+    loca: 62.96
+    mota: -21.46
+    idf1: 54.36
+    score: 16.56
+  14h:
+    hota: 55.82
+    deta: 53.62
+    assa: 58.13
+    loca: 68.74
+    mota: 72.83
+    idf1: 82.99
+    score: 128.65
+  16h:
+    hota: 50.81
+    deta: 61.28
+    assa: 42.24
+    loca: 58.55
+    mota: 90.85
+    idf1: 64.31
+    score: 141.66
+  17h:
+    hota: 58.04
+    deta: 56.63
+    assa: 59.83
+    loca: 64.59
+    mota: 81.62
+    idf1: 87.3
+    score: 139.66
+meta:
+  fps: 60
+  mes: marco
+  timestamp: 2026-07-28-H08-M50
+  num_cenas: 4
+  cenas_validadas:
+  - 11h
+  - 14h
+  - 16h
+  - 17h
+  videos_validados:
+  - 2026_03_06_h11_M00_S10_crop_60FPS.mp4
+  - 2026_03_06_h14_M00_S01_crop_60FPS.mp4
+  - 2026_03_06_h16_M00_S15_crop_60FPS.mp4
+  - 2026_03_06_h17_M30_S10_crop_60FPS.mp4
+  model_path: best.pt

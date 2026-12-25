@@ -1,0 +1,60 @@
+% ==========================================================================
+% AUDITORIA DE DADOS E RASTREABILIDADE FORENSE — SUBSEÇÃO 5.5
+% Título: Tabela 5.7: Decomposição Ortogonal HOTA e Sensibilidade Temporal (30 a 120 FPS)
+% Fontes Primárias Auditadas:
+%   • testes_gpu/resultado_consolidado_bateria.csv
+%   • testes_raspberry/resultado_consolidado_bateria_hef.csv
+% Geração 100% dinâmica via scripts Python e módulo comum.py.
+% ==========================================================================
+\begin{table*}[tbp]
+    \centering
+    \small
+    \setlength{\tabcolsep}{3.2pt}
+    \caption[Decomposição de HOTA e sensibilidade à amostragem temporal]{Decomposição da métrica HOTA ($\text{DetA}$ vs. $\text{AssA}$) e sensibilidade à taxa de amostragem temporal ($30\text{ a }120\text{ FPS}$) em Dezembro/2025 ($9\text{ trajetórias de referência}$). Valores de qualidade em (\%).}
+    \label{tab:decomposicao_hota_fps}
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{l c r c c c c c c c c r r}
+        \toprule
+        \textbf{Modelo / Plat.} & \textbf{FPS} & \textbf{Qds.} & \textbf{DetA} & \textbf{AssA} & \textbf{HOTA} & \textbf{IDF1} & \textbf{MOTA} & \textbf{Pred.} & \textbf{IDSW} & \textbf{MT} & \textbf{FP} & \shortstack{$\text{FPS}$\\$_{\text{online}}$} \\
+        \midrule
+        \multicolumn{13}{l}{\textit{YOLO26-Custom ($P_3$-Only) --- NPU INT8 (Hailo-8L)}} \\
+        \midrule
+        & 30 & 1789 & 63,51 & 43,82 & \textbf{52,75} & 77,39 & 90,50 & 5 & \textbf{2} & 2 & 86 & \textbf{173,9} \\
+        & 40 & 2385 & 63,30 & 34,29 & 46,57 & 65,06 & 90,82 & 4 & \textbf{2} & 2 & 116 & \textbf{170,3} \\
+        & 50 & 2982 & 63,46 & 23,60 & 38,68 & 47,06 & 91,40 & 7 & 4 & 3 & 137 & \textbf{173,2} \\
+        & 60 & 3578 & 63,56 & 23,32 & 38,48 & 46,86 & 91,93 & 8 & 5 & 3 & 153 & \textbf{169,7} \\
+        & 100 & 5964 & 63,79 & 20,59 & 36,19 & 42,14 & 92,58 & 10 & 6 & 4 & 252 & \textbf{172,9} \\
+        & 120 & 7157 & 63,99 & 20,81 & 36,43 & 42,33 & \textbf{93,08} & 12 & 7 & 5 & 292 & \textbf{173,0} \\
+        \midrule
+        \multicolumn{13}{l}{\textit{YOLO26-Custom ($P_3$-Only) --- GPU FP32 (RTX 5090)}} \\
+        \midrule
+        & 30 & 1789 & 63,70 & 43,95 & \textbf{52,91} & 77,71 & 91,27 & 5 & \textbf{2} & 2 & 79 & \textbf{245,9} \\
+        & 40 & 2385 & 63,90 & 34,53 & 46,96 & 65,38 & 91,08 & 6 & 3 & 2 & 112 & \textbf{244,7} \\
+        & 50 & 2982 & 63,84 & 23,46 & 38,68 & 47,00 & 92,07 & 8 & 5 & 3 & 126 & \textbf{245,6} \\
+        & 60 & 3578 & 63,91 & 19,90 & 35,62 & 41,64 & 92,31 & 9 & 6 & 3 & 146 & \textbf{245,9} \\
+        & 100 & 5964 & 64,07 & 20,51 & 36,20 & 42,04 & \textbf{93,08} & 11 & 7 & 5 & 244 & \textbf{246,4} \\
+        & 120 & 7157 & 64,28 & 20,90 & 36,60 & 42,46 & \textbf{93,63} & 12 & 7 & 6 & 276 & \textbf{242,9} \\
+        \midrule
+        \multicolumn{13}{l}{\textit{YOLO26n Standard ($P_3$--$P_5$) --- NPU INT8 (Hailo-8L)}} \\
+        \midrule
+        & 30 & 1789 & 59,58 & 44,35 & \textbf{51,40} & 77,20 & 82,36 & 3 & \textbf{1} & 2 & 150 & 50,4 \\
+        & 40 & 2385 & 59,88 & 31,22 & 43,13 & 60,70 & 84,55 & 7 & 4 & 2 & 175 & 50,7 \\
+        & 50 & 2982 & 59,53 & 22,11 & 36,26 & 43,49 & 82,13 & 9 & 6 & 2 & 253 & 50,3 \\
+        & 60 & 3578 & 59,46 & 17,67 & 32,35 & 37,12 & 82,01 & 12 & 8 & 3 & 303 & 51,1 \\
+        & 100 & 5964 & 60,10 & 18,51 & 33,29 & 37,96 & 83,39 & 17 & 9 & 7 & 502 & 51,2 \\
+        & 120 & 7157 & 60,12 & 18,35 & 33,15 & 38,29 & 83,79 & 17 & 20 & 8 & 587 & 51,3 \\
+        \midrule
+        \multicolumn{13}{l}{\textit{YOLO26n Standard ($P_3$--$P_5$) --- GPU FP32 (RTX 5090)}} \\
+        \midrule
+        & 30 & 1789 & 64,11 & 34,29 & 46,85 & 65,71 & 91,32 & 7 & 3 & 3 & 68 & \textbf{131,6} \\
+        & 40 & 2385 & 64,40 & 34,41 & 47,03 & 65,93 & 92,36 & 7 & 3 & 3 & 83 & \textbf{131,3} \\
+        & 50 & 2982 & 64,45 & 24,86 & 40,00 & 47,22 & \textbf{93,94} & 8 & 5 & 3 & 78 & \textbf{131,3} \\
+        & 60 & 3578 & 64,63 & 20,09 & 35,95 & 41,42 & \textbf{93,31} & 10 & 7 & 4 & 110 & \textbf{131,2} \\
+        & 100 & 5964 & 65,19 & 20,73 & 36,67 & 42,47 & \textbf{95,17} & 13 & 9 & 6 & 144 & \textbf{130,6} \\
+        & 120 & 7157 & 65,41 & 21,12 & 37,07 & 42,73 & \textbf{95,64} & 13 & 8 & 7 & 168 & \textbf{132,6} \\
+        \bottomrule
+    \end{tabular}%
+    }
+    \vspace{1.5mm}
+    \parbox{\textwidth}{\footnotesize \textit{Nota:} Avaliação realizada sobre a sequência de teste de Dezembro/2025 ($9\text{ trajetórias de referência}$) e suas respectivas subamostragens temporais ($30, 40, 50, 60, 100\text{ e }120\text{ FPS}$). A divergência NPU vs.\ GPU mantém-se $\le 0{,}77\text{ pp}$ em MOTA e $\le 0{,}39\text{ pp}$ em HOTA nas taxas avaliadas, exceto a $60\text{ FPS}$, onde a NPU supera a GPU em $+2{,}86\text{ pp}$ de HOTA ($+5{,}22\text{ pp}$ em IDF1) por $5$ vs.\ $6$ IDSW. Siglas: \textbf{Qds.} = Quadros avaliados; \textbf{Pred.} = Trajetórias preditas pelo rastreador; \textbf{MT} = \textit{Mostly Tracked} (trajetórias acompanhadas em $\ge 80\%$ da extensão de referência).}
+\end{table*}

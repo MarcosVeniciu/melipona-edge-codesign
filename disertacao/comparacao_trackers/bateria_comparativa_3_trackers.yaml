@@ -1,0 +1,48 @@
+# ==============================================================================
+# Bateria de Auditoria Comparativa dos 3 Trackers (ByteTrack, OC-SORT, BoT-SORT)
+# Foco: Validação 120 FPS sem Rampa de Acesso + Comparação das 3 Técnicas Estáticas
+# ==============================================================================
+
+output_dir: "disertacao/comparacao_trackers"
+diretorio_exato: true
+device: "cuda:0"
+
+# Recorte ROI e Análise de Fluxo
+roi: "200,0"
+area_entrada: "413,413,551,551"
+min_deslocamento: 30.0
+comparar_metodos: true
+
+# SAHI e Limiares
+slice_height: 720
+slice_width: 720
+overlap_h: 0.0
+overlap_w: 0.0
+conf_audit: 0.01
+iou_nms: 0.30
+iou_match: 0.30
+
+# Diagnósticos Visuais (Vídeos desativados conforme solicitado)
+salvar_video: false
+salvar_videos_id: false
+salvar_frames_falha: false
+gerar_graficos_html: true
+
+testes:
+  - nome: "bytetrack_otimizado"
+    model_path: "Modelos/dataset_v19/rtdetr-l/treino_normal/2026-09-25-H04-M39/weights/best.pt"
+    tracker_config: "src/auditorias/bytetrack_120fps_otimizado.yaml"
+    video_dir: "mota_videos/dezembro/validation/120FPS"
+    batch_size: 32
+
+  - nome: "ocsort_otimizado"
+    model_path: "Modelos/dataset_v19/rtdetr-l/treino_normal/2026-09-25-H04-M39/weights/best.pt"
+    tracker_config: "src/auditorias/ocsort_120fps_otimizado.yaml"
+    video_dir: "mota_videos/dezembro/validation/120FPS"
+    batch_size: 32
+
+  - nome: "botsort_baseline"
+    model_path: "Modelos/dataset_v19/rtdetr-l/treino_normal/2026-09-25-H04-M39/weights/best.pt"
+    tracker_config: "src/auditorias/botsort_120fps.yaml"
+    video_dir: "mota_videos/dezembro/validation/120FPS"
+    batch_size: 32

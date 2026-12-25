@@ -1,0 +1,4 @@
+﻿data_execucao,modelo,weights_path,classe,precision,recall,f1_score,ap50,ap50_95,batch_size,imgsz,conf_thres,device
+2026-10-14 01:51:08,yolo26n/treino_normal/2026-10-09-H02-M52,Modelos/dataset_v20/yolo26n/treino_normal/2026-10-09-H02-M52/weights/best.pt,TODAS,0.9438,0.9224,0.933,0.9312,0.4604,1,720,0.25,cuda:0
+2026-10-14 01:51:08,yolo26n/treino_normal/2026-10-09-H02-M52,Modelos/dataset_v20/yolo26n/treino_normal/2026-10-09-H02-M52/weights/best.pt,bee,0.9666,0.9378,0.952,0.9511,0.5758,1,720,0.25,cuda:0
+2026-10-14 01:51:08,yolo26n/treino_normal/2026-10-09-H02-M52,Modelos/dataset_v20/yolo26n/treino_normal/2026-10-09-H02-M52/weights/best.pt,pollen,0.921,0.907,0.9139,0.9113,0.345,1,720,0.25,cuda:0

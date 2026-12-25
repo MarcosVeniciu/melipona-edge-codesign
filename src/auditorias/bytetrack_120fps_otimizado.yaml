@@ -1,0 +1,23 @@
+tracker_name: bytetrack
+tracker_config:
+  metodo_pos: nms
+  iou_thresh_manual: 0.60
+  min_conf_pre_tracking: 0.15
+  byte_track_thresh: 0.35
+  byte_match_thresh: 0.90  # IoU >= 0.10 (Abordagem 1: tolera deflexões bruscas de ~45 graus na entrada, ex: GT ID 8)
+  limiar_movimento_estatico: 3.2938
+  track_buffer: 120
+  area_entrada: "413,413,551,551"  # [x1, y1, x2, y2] no vídeo original (1280x720)
+meta:
+  fps: 120
+  mes: dezembro
+  origem: "Auditoria forense do RT-DETR (2026-09-29)"
+  descricao: >
+    Parametros calibrados com base na distribuicao empirica de confianca:
+    - min_conf_pre_tracking reduzido de 0.33 para 0.15 para permitir que o ByteTrack
+      utilize deteccoes fracas na 2a associacao (resgate de blur/movimento rapido).
+    - byte_track_thresh reduzido de 0.52 para 0.35 (precisao do detector permanece em 87.6%).
+    - byte_match_thresh ajustado para 0.90 (IoU >= 0.10) para tolerar mudancas bruscas de rota
+      (ex: batida na borda da entrada a 45 graus observada no GT ID 8).
+    - track_buffer ajustado para 120 frames (1 segundo a 120 FPS) para mitigar fragmentacoes.
+    - iou_thresh_manual calibrado para 0.60 para evitar duplicidade de caixas.

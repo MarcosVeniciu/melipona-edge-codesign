@@ -1,0 +1,158 @@
+% ==========================================================================
+% ORIGINAL TIKZ SOURCE CODE — figura5_1_pareto_gpu
+% This file contains the raw TikZ source code for manual edits or local compilation.
+% ==========================================================================
+% ==========================================================================
+% DATA AUDIT AND FORENSIC TRACEABILITY — SUBSECTION 5.1
+% Title: Figure 5.1: Ultralytics-Style Pareto Frontier (mAP50 vs. Latency)
+% Primary Audited Sources:
+%   • testes_gpu/yolo26n_custom/inferencia/batch_1/metricas_modelos_validacao.csv
+%   • testes_gpu/yolo11n/inferencia/batch_1/metricas_modelos_validacao.csv
+%   • testes_gpu/yolo26n_standard/inferencia/batch_1/metricas_modelos_validacao.csv
+%   • testes_gpu/yolo26n_sahi/inferencia/batch_1/metricas_modelos_validacao.csv
+%   • testes_gpu/yolo26n_nativo/inferencia/batch_1/metricas_modelos_validacao.csv
+%   • testes_gpu/rtdetr_l/inferencia/batch_1/metricas_modelos_validacao.csv
+%   • testes_gpu/yolo26x/inferencia/batch_1/metricas_modelos_validacao.csv
+%   • testes_gpu/execucao_suite_gpu.log
+% 100% dynamically generated via Python scripts and comum.py module.
+% ==========================================================================
+% Tipo de teste: Avaliação estática de validação em GPU (sem vídeo contínuo)
+% Requer no preâmbulo: \usepackage{tikz} e \usetikzlibrary{arrows.meta, shapes.geometric}
+% ==========================================================================
+\begin{figure*}[htbp]
+    \centering
+    \resizebox{\textwidth}{!}{%
+    \begin{tikzpicture}[
+        x=0.95cm, y=0.48cm,
+        >=Stealth,
+        every node/.style={font=\footnotesize},
+        % Paleta Ultralytics
+        cor_bee/.style={draw=blue!85!black, fill=blue!75!black},
+        cor_pol/.style={draw=orange!90!black, fill=orange!85!black},
+        % Símbolos de escala paramétrica
+        shape_custom/.style={circle, minimum size=5pt, inner sep=0pt, thick},
+        shape_nano/.style={regular polygon, regular polygon sides=4, minimum size=5.5pt, inner sep=0pt, thick},
+        shape_large/.style={regular polygon, regular polygon sides=3, minimum size=6pt, inner sep=0pt, thick},
+        shape_xlarge/.style={diamond, minimum size=6pt, inner sep=0pt, thick},
+        % Linhas de Fronteira
+        linha_bee/.style={very thick, draw=blue!85!black},
+        linha_pol/.style={very thick, draw=orange!90!black}
+    ]
+
+        % Moldura completa e grade fina (0 a 16 ms)
+        \draw[step=1cm, gray!15, very thin] (0, 80) grid (16.0, 100);
+        \draw[thick, gray!60] (0, 80) rectangle (16.0, 100);
+
+        % Graduações Eixo Y
+        \foreach \y in {80, 85, 90, 95, 100} {
+            \draw[gray!60, thin] (0, \y) -- (-0.15, \y);
+            \node[left=2pt, font=\scriptsize, text=gray!85] at (0, \y) {\y.0};
+        }
+        \node[rotate=90, font=\small\bfseries, text=black!90] at (-1.1, 90.0) {$\text{mAP}_{50}$ [\%]};
+
+        % Graduações Eixo X (0 a 16 ms)
+        \foreach \x in {0, 2, 4, 6, 8, 10, 12, 14, 16} {
+            \draw[gray!60, thin] (\x, 80) -- (\x, 79.5);
+            \node[below=3pt, font=\scriptsize, text=gray!85] at (\x, 80) {\x};
+        }
+        \node[below=18pt, font=\small\bfseries, text=black!90] at (8.0, 80) {GPU Latency ($B = 1$, FP32) [ms]};
+
+        % Zona de Eficiência / Borda GPU
+        \draw[fill=green!25, fill opacity=0.18, draw=green!60!black, dashed, thin] (0.3, 93.0) rectangle (3.6, 99.5);
+        \node[text=green!40!black, font=\tiny\bfseries, align=center] at (1.95, 98.7) {Optimal Edge Zone \\ ($\le 3.5\text{ ms}$)};
+
+        % ==================================================================
+        % PONTOS E CURVAS: ABELHA (BEE) - CALCULADOS DINAMICAMENTE
+        % ==================================================================
+        \node[cor_bee, shape_custom] (b_yolo26ncustom) at (1.10, 94.32) {};
+        \node[below=3pt, font=\scriptsize\bfseries, text=blue!85!black] at (b_yolo26ncustom) {Y-Cust};
+        \node[cor_bee, shape_nano] (b_yolo11n) at (2.50, 96.96) {};
+        \node[above=3pt, font=\scriptsize\bfseries, text=blue!85!black] at (b_yolo11n) {11n};
+        \node[cor_bee, shape_nano] (b_yolo26nstandard) at (3.00, 95.11) {};
+        \node[left=3pt, font=\scriptsize\bfseries, text=blue!85!black] at (b_yolo26nstandard) {26n-Std};
+        \node[cor_bee, shape_nano] (b_yolo26nsahi) at (3.00, 96.10) {};
+        \node[above right=3pt, font=\scriptsize\bfseries, text=blue!85!black] at (b_yolo26nsahi) {26n-SAHI};
+        \node[cor_bee, shape_nano] (b_yolo26nnativo) at (3.20, 94.88) {};
+        \node[below right=3pt, font=\scriptsize\bfseries, text=blue!85!black] at (b_yolo26nnativo) {26n-Nat};
+        \node[cor_bee, shape_large] (b_rtdetrl) at (7.00, 97.94) {};
+        \node[right=3pt, font=\scriptsize\bfseries, text=blue!85!black] at (b_rtdetrl) {RT-l};
+        \node[cor_bee, shape_xlarge] (b_yolo26x) at (11.20, 96.91) {};
+        \node[above=3pt, font=\scriptsize\bfseries, text=blue!85!black] at (b_yolo26x) {26x};
+
+        % Fronteira Pareto Abelha
+        \draw[linha_bee] (b_yolo26ncustom.center) -- (b_yolo11n.center) -- (b_rtdetrl.center);
+        \node[above, font=\scriptsize\bfseries\itshape, text=blue!85!black] at (4.8, 97.6) {Pareto (Bee)};
+
+        % ==================================================================
+        % PONTOS E CURVAS: PÓLEN (POLLEN) - CALCULADOS DINAMICAMENTE
+        % ==================================================================
+        \node[cor_pol, shape_custom] (p_yolo26ncustom) at (1.10, 82.17) {};
+        \node[below=3pt, font=\scriptsize\bfseries, text=orange!90!black] at (p_yolo26ncustom) {Y-Cust};
+        \node[cor_pol, shape_nano] (p_yolo11n) at (2.50, 92.00) {};
+        \node[above=3pt, font=\scriptsize\bfseries, text=orange!90!black] at (p_yolo11n) {11n};
+        \node[cor_pol, shape_nano] (p_yolo26nstandard) at (3.00, 91.13) {};
+        \node[above right=3pt, font=\scriptsize\bfseries, text=orange!90!black] at (p_yolo26nstandard) {26n-Std};
+        \node[cor_pol, shape_nano] (p_yolo26nsahi) at (3.00, 90.82) {};
+        \node[left=3pt, font=\scriptsize\bfseries, text=orange!90!black] at (p_yolo26nsahi) {26n-SAHI};
+        \node[cor_pol, shape_nano] (p_yolo26nnativo) at (3.20, 89.00) {};
+        \node[below=3pt, font=\scriptsize\bfseries, text=orange!90!black] at (p_yolo26nnativo) {26n-Nat};
+        \node[cor_pol, shape_large] (p_rtdetrl) at (7.00, 89.65) {};
+        \node[left=3pt, font=\scriptsize\bfseries, text=orange!90!black] at (p_rtdetrl) {RT-l};
+        \node[cor_pol, shape_xlarge] (p_yolo26x) at (11.20, 82.87) {};
+        \node[below=3pt, font=\scriptsize\bfseries, text=orange!90!black] at (p_yolo26x) {26x};
+
+        % Fronteira Pareto Pólen
+        \draw[linha_pol] (p_yolo26ncustom.center) -- (p_yolo11n.center);
+        \node[right=3pt, font=\scriptsize\bfseries\itshape, text=orange!90!black] at (1.8, 87.0) {Pareto (Pollen)};
+
+        % ==================================================================
+        % LEGENDA EXPANDIDA COM SUB-LINHAS (CANTO INFERIOR DIREITO)
+        % ==================================================================
+        \draw[fill=white, draw=gray!40, rounded corners=2pt, line width=0.6pt] (8.4, 84.2) rectangle (15.7, 95.6);
+        
+        % LINHA 1: Classes
+        \node[anchor=west, font=\tiny\bfseries, text=gray!90] at (8.6, 94.8) {CLASS:};
+
+        \draw[linha_bee, line width=1pt] (10.2, 94.8) -- (10.6, 94.8);
+        \node[cor_bee, circle, minimum size=3.5pt, inner sep=0pt] at (10.4, 94.8) {};
+        \node[anchor=west, font=\tiny] at (10.7, 94.8) {Bee (\textit{bee})};
+
+        \draw[linha_pol, line width=1pt] (12.7, 94.8) -- (13.1, 94.8);
+        \node[cor_pol, circle, minimum size=3.5pt, inner sep=0pt] at (12.9, 94.8) {};
+        \node[anchor=west, font=\tiny] at (13.2, 94.8) {Pollen (\textit{pollen})};
+
+        \draw[gray!20, thin] (8.6, 94.1) -- (15.5, 94.1);
+
+        % LINHA 2: Parâmetros (Formato 2x2 com sub-linhas)
+        \node[anchor=west, font=\tiny\bfseries, text=gray!90] at (8.6, 93.3) {PARAMETERS:};
+
+        % Sub-linha 1 de Parâmetros
+        \node[shape_custom, draw=gray!70, fill=gray!30] at (11.4, 93.3) {};
+        \node[anchor=west, font=\tiny] at (11.6, 93.3) {$\le 109\text{ k}$};
+
+        \node[shape_nano, draw=gray!70, fill=gray!30] at (13.5, 93.3) {};
+        \node[anchor=west, font=\tiny] at (13.6, 93.3) {$\approx 2.5\text{ M}$};
+
+        % Sub-linha 2 de Parâmetros
+        \node[shape_large, draw=gray!70, fill=gray!30] at (11.4, 92.3) {};
+        \node[anchor=west, font=\tiny] at (11.6, 92.3) {$\approx 32\text{ M}$};
+
+        \node[shape_xlarge, draw=gray!70, fill=gray!30] at (13.4, 92.3) {};
+        \node[anchor=west, font=\tiny] at (13.6, 92.3) {$\approx 55.6\text{ M}$};
+
+        \draw[gray!20, thin] (8.6, 91.5) -- (15.5, 91.5);
+
+        % LINHA 3: Modelos (Cada item em uma sub-linha individual)
+        \node[anchor=west, font=\tiny\bfseries, text=gray!90] at (8.6, 90.4) {MODELS:};
+        
+        \node[anchor=west, font=\tiny] at (10.6, 90.4) {\textbf{Y-Cust}: YOLO Custom};
+        \node[anchor=west, font=\tiny] at (10.6, 89.2) {\textbf{11n}: YOLO11n};
+        \node[anchor=west, font=\tiny] at (10.6, 88.0) {\textbf{26n-*}: 26n (Std / SAHI / Nat)};
+        \node[anchor=west, font=\tiny] at (10.6, 86.8) {\textbf{RT-l}: RT-DETR-l};
+        \node[anchor=west, font=\tiny] at (10.6, 85.4) {\textbf{26x}: YOLO26x};
+
+    \end{tikzpicture}%
+    }
+    \caption[Pareto frontier between latency and mAP50 on RTX 5090 GPU]{Pareto frontier relating inference latency on NVIDIA RTX 5090 GPU ($B=1$, FP32) and $\text{mAP}_{50}$ for the bee and pollen classes, highlighting the low-latency edge candidate region ($\le 3.5\text{ ms}$).}
+    \label{fig:pareto_map_fps_gpu}
+\end{figure*}

@@ -1,0 +1,28 @@
+% ==========================================================================
+% AUDITORIA DE DADOS E RASTREABILIDADE FORENSE — SUBSEÇÃO 5.3
+% Título: Figura 5.3: Mapeamento Espacial e Separação Cinemática de Trajetórias
+% Fontes Primárias Auditadas:
+%   • disertacao/relatorio_comparativo_trackers_fluxo.md
+%   • comparacao_trackers/bytetrack_otimizado/metricas_por_gt_id.csv
+%   • comparacao_trackers/ocsort_otimizado/metricas_por_gt_id.csv
+%   • comparacao_trackers/botsort_baseline/metricas_por_gt_id.csv
+%   • comparacao_trackers/bytetrack_otimizado/bytetrack_otimizado.md
+%   • disertacao/testes_gpu/rtdetr_l/auditoria/dezembro_120fps/metadados_auditoria.json
+%   • disertacao/testes_gpu/rtdetr_l/auditoria/dezembro_120fps/gt_id_9/analise_falhas_gt_id_9.md
+%   • disertacao/testes_gpu/rtdetr_l/auditoria/dezembro_120fps/gt_id_9/ciclo_vida_gt_id_9.html
+%   • disertacao/testes_gpu/rtdetr_l/auditoria/dezembro_120fps/gt_id_9/frames_falha/frame_07028_baixa_confianca.png
+%   • disertacao/testes_gpu/rtdetr_l/auditoria/dezembro_120fps/gt_id_9/frames_falha/frame_07069_baixa_confianca.png
+% Geração 100% dinâmica via scripts Python e módulo comum.py.
+% ==========================================================================
+% ==========================================================================
+% BLOCO LATEX LEVE PARA OVERLEAF — figura5_3_trajetorias_espaciais
+% Importa diretamente o PDF vetorial pré-compilado para compilação instantânea.
+% ==========================================================================
+\begin{figure*}[htbp]
+    \centering
+    \includegraphics[width=0.60\textwidth]{figuras/figura5_3_trajetorias_espaciais/figura5_3_trajetorias_espaciais.pdf}
+    % Caso suas figuras estejam diretamente na raiz de figuras/, use:
+    % \includegraphics[width=0.60\textwidth]{figuras/figura5_3_trajetorias_espaciais.pdf}
+    \caption[Caracterização cinemática das trajetórias a 120 FPS]{Caracterização cinemática em Dezembro/2025 ($120\text{ FPS}$): (a) trajetórias na janela ROI ($720 \times 720\text{ pixels}$) convergindo para o orifício de entrada $\mathcal{R}_{\text{in}}$; (b) separação entre abelhas guardiãs ($r_{\text{RMS}} \le 8{,}37\text{ pixels}$) e voos de entrada ($r_{\text{RMS}} \ge 138{,}21\text{ pixels}$) pelo limiar $r_{\text{RMS}} \ge 15{,}0\text{ pixels}$.}
+    \label{fig:trajetorias_espaciais_trackers}
+\end{figure*}

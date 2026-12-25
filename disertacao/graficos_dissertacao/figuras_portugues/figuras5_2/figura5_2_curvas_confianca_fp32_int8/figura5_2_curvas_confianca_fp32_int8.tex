@@ -1,0 +1,14 @@
+% ==========================================================================
+% BLOCO LATEX LEVE PARA OVERLEAF — figura5_2_curvas_confianca_fp32_int8
+% Importa diretamente o PDF vetorial pré-compilado, garantindo compilação instantânea
+% e prevenindo estouro de timeout no plano gratuito do Overleaf.
+% O código-fonte TikZ original está preservado em: figura5_2_curvas_confianca_fp32_int8_fonte_tikz.tex
+% ==========================================================================
+\begin{figure*}[htbp]
+    \centering
+    \includegraphics[width=0.60\textwidth]{figuras/figura5_2_curvas_confianca_fp32_int8/figura5_2_curvas_confianca_fp32_int8.pdf}
+    % Caso suas figuras estejam diretamente na raiz de figuras/, use:
+    % \includegraphics[width=0.60\textwidth]{figuras/figura5_2_curvas_confianca_fp32_int8.pdf}
+    \caption[Diagnóstico de quantização na NPU Hailo-8L]{Diagnóstico de quantização na NPU Hailo-8L: (a) curvas de Precisão e Revocação (\textit{Recall}) sob variação do limiar de confiança $\tau$; (b) separação de escores ($\overline{\text{Conf}}_{\text{TP}}$ vs. $\overline{\text{Conf}}_{\text{FP}}$) e sobreposição espacial ($\overline{\text{IoU}}_{\text{TP}}$).}
+    \label{fig:curvas_confianca_fp32_int8}
+\end{figure*}

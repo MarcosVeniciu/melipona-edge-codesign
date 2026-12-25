@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ciclo de Vida & Confiança — GT ID 11</title>
+    <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+            background-color: #0d1117;
+            color: #c9d1d9;
+            margin: 0;
+            padding: 24px;
+        }
+        .header {
+            background: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 8px;
+            padding: 18px 24px;
+            margin-bottom: 20px;
+        }
+        .header h1 { margin: 0 0 8px 0; font-size: 22px; color: #58a6ff; }
+        .header p { margin: 4px 0; font-size: 14px; color: #8b949e; }
+        .badges { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 8px; }
+        .badge {
+            padding: 4px 10px;
+            font-size: 12px;
+            font-weight: 600;
+            border-radius: 12px;
+        }
+        .badge-real { background: rgba(46, 204, 113, 0.2); color: #2ecc71; border: 1px solid #2ecc71; }
+        .badge-entry { background: rgba(241, 196, 15, 0.2); color: #f1c40f; border: 1px solid #f1c40f; }
+        .badge-switch { background: rgba(231, 76, 60, 0.2); color: #e74c3c; border: 1px solid #e74c3c; }
+        .badge-thresh { background: rgba(230, 126, 34, 0.2); color: #e67e22; border: 1px solid #e67e22; }
+        .chart-box {
+            background: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 8px;
+            padding: 16px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.4);
+        }
+        #plotly-div { width: 100%; height: 680px; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🔬 Ciclo de Vida & Confiança — GT ID 11</h1>
+        <p>Span: Frame 849 a 880 (32 frames reais) | Tracker: bytetrack</p>
+        <div class="badges">
+            <span class="badge badge-real">🟩 Ground Truth (Abelha Real)</span>
+            <span class="badge badge-entry">🟨 Área da Entrada da Colmeia</span>
+            <span class="badge badge-switch">⚠️ Trocas de ID do Tracker</span>
+            <span class="badge badge-thresh">📏 Limiares: byte_track_thresh / min_conf</span>
+        </div>
+    </div>
+    <div class="chart-box">
+        <div id="plotly-div"></div>
+    </div>
+    <script>
+        var pData = [{"x": [849, 850, 851, 852, 853, 854, 855, 856, 857, 858, 859, 860, 861, 862, 863, 864, 865, 866, 867, 868, 869, 870, 871, 872, 873, 874, 875, 876, 877, 878, 879, 880], "y": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], "mode": "lines", "name": "Ground Truth (Presença Real)", "line": {"color": "#2ecc71", "width": 3, "dash": "dot"}, "connectgaps": false, "hoverinfo": "text", "text": ["Frame 849: Abelha Real Presente", "Frame 850: Abelha Real Presente", "Frame 851: Abelha Real Presente", "Frame 852: Abelha Real Presente", "Frame 853: Abelha Real Presente", "Frame 854: Abelha Real Presente", "Frame 855: Abelha Real Presente", "Frame 856: Abelha Real Presente", "Frame 857: Abelha Real Presente", "Frame 858: Abelha Real Presente", "Frame 859: Abelha Real Presente", "Frame 860: Abelha Real Presente", "Frame 861: Abelha Real Presente", "Frame 862: Abelha Real Presente", "Frame 863: Abelha Real Presente", "Frame 864: Abelha Real Presente", "Frame 865: Abelha Real Presente", "Frame 866: Abelha Real Presente", "Frame 867: Abelha Real Presente", "Frame 868: Abelha Real Presente", "Frame 869: Abelha Real Presente", "Frame 870: Abelha Real Presente", "Frame 871: Abelha Real Presente", "Frame 872: Abelha Real Presente", "Frame 873: Abelha Real Presente", "Frame 874: Abelha Real Presente", "Frame 875: Abelha Real Presente", "Frame 876: Abelha Real Presente", "Frame 877: Abelha Real Presente", "Frame 878: Abelha Real Presente", "Frame 879: Abelha Real Presente", "Frame 880: Abelha Real Presente"]}, {"x": [851, 852, 853, 854, 855, 856, 860, 863, 865, 867, 868, 869, 870, 871, 872, 873, 874, 875, 876, 877, 878, 879, 880], "y": [0.5, 0.8226, 0.3172, 0.1282, 0.0911, 0.0445, 0.0212, 0.5, 0.0911, 0.0145, 0.0445, 0.3172, 0.7596, 0.7596, 0.5947, 0.7596, 0.7596, 0.7596, 0.5947, 0.5, 0.2404, 0.5, 0.0145], "mode": "lines+markers", "name": "Confiança do Modelo (RT-DETR)", "line": {"color": "#3498db", "width": 2.2}, "marker": {"size": 7, "color": ["#7f8c8d", "#ff5722", "#7f8c8d", "#7f8c8d", "#7f8c8d", "#7f8c8d", "#7f8c8d", "#7f8c8d", "#7f8c8d", "#7f8c8d", "#7f8c8d", "#7f8c8d", "#00bcd4", "#00bcd4", "#00bcd4", "#00bcd4", "#00bcd4", "#00bcd4", "#00bcd4", "#00bcd4", "#00bcd4", "#00bcd4", "#7f8c8d"], "line": {"color": "#ffffff", "width": 1}}, "hoverinfo": "text", "text": ["<b>Frame 851</b><br>Confiança: <b>0.5000</b><br>IoU com GT: 0.7431<br>Tracker ID: <b>Sem Track</b><br>Local: <i>Fora da Entrada</i>", "<b>Frame 852</b><br>Confiança: <b>0.8226</b><br>IoU com GT: 0.7462<br>Tracker ID: <b>136</b><br>Local: <i>Fora da Entrada</i>", "<b>Frame 853</b><br>Confiança: <b>0.3172</b><br>IoU com GT: 0.5860<br>Tracker ID: <b>Sem Track</b><br>Local: <i>Fora da Entrada</i>", "<b>Frame 854</b><br>Confiança: <b>0.1282</b><br>IoU com GT: 0.3946<br>Tracker ID: <b>Sem Track</b><br>Local: <i>Fora da Entrada</i>", "<b>Frame 855</b><br>Confiança: <b>0.0911</b><br>IoU com GT: 0.4674<br>Tracker ID: <b>Sem Track</b><br>Local: <i>Fora da Entrada</i>", "<b>Frame 856</b><br>Confiança: <b>0.0445</b><br>IoU com GT: 0.4353<br>Tracker ID: <b>Sem Track</b><br>Local: <i>Fora da Entrada</i>", "<b>Frame 860</b><br>Confiança: <b>0.0212</b><br>IoU com GT: 0.3979<br>Tracker ID: <b>Sem Track</b><br>Local: <i>Fora da Entrada</i>", "<b>Frame 863</b><br>Confiança: <b>0.5000</b><br>IoU com GT: 0.7082<br>Tracker ID: <b>Sem Track</b><br>Local: <i>Fora da Entrada</i>", "<b>Frame 865</b><br>Confiança: <b>0.0911</b><br>IoU com GT: 0.7377<br>Tracker ID: <b>Sem Track</b><br>Local: <i>Fora da Entrada</i>", "<b>Frame 867</b><br>Confiança: <b>0.0145</b><br>IoU com GT: 0.5493<br>Tracker ID: <b>Sem Track</b><br>Local: <i>Dentro da Entrada</i>", "<b>Frame 868</b><br>Confiança: <b>0.0445</b><br>IoU com GT: 0.6550<br>Tracker ID: <b>Sem Track</b><br>Local: <i>Dentro da Entrada</i>", "<b>Frame 869</b><br>Confiança: <b>0.3172</b><br>IoU com GT: 0.6947<br>Tracker ID: <b>Sem Track</b><br>Local: <i>Dentro da Entrada</i>", "<b>Frame 870</b><br>Confiança: <b>0.7596</b><br>IoU com GT: 0.6517<br>Tracker ID: <b>135</b><br>Local: <i>Dentro da Entrada</i>", "<b>Frame 871</b><br>Confiança: <b>0.7596</b><br>IoU com GT: 0.6323<br>Tracker ID: <b>135</b><br>Local: <i>Dentro da Entrada</i>", "<b>Frame 872</b><br>Confiança: <b>0.5947</b><br>IoU com GT: 0.6674<br>Tracker ID: <b>135</b><br>Local: <i>Dentro da Entrada</i>", "<b>Frame 873</b><br>Confiança: <b>0.7596</b><br>IoU com GT: 0.6373<br>Tracker ID: <b>135</b><br>Local: <i>Dentro da Entrada</i>", "<b>Frame 874</b><br>Confiança: <b>0.7596</b><br>IoU com GT: 0.6613<br>Tracker ID: <b>135</b><br>Local: <i>Dentro da Entrada</i>", "<b>Frame 875</b><br>Confiança: <b>0.7596</b><br>IoU com GT: 0.7097<br>Tracker ID: <b>135</b><br>Local: <i>Dentro da Entrada</i>", "<b>Frame 876</b><br>Confiança: <b>0.5947</b><br>IoU com GT: 0.7435<br>Tracker ID: <b>135</b><br>Local: <i>Dentro da Entrada</i>", "<b>Frame 877</b><br>Confiança: <b>0.5000</b><br>IoU com GT: 0.6360<br>Tracker ID: <b>135</b><br>Local: <i>Dentro da Entrada</i>", "<b>Frame 878</b><br>Confiança: <b>0.2404</b><br>IoU com GT: 0.7143<br>Tracker ID: <b>135</b><br>Local: <i>Dentro da Entrada</i>", "<b>Frame 879</b><br>Confiança: <b>0.5000</b><br>IoU com GT: 0.6447<br>Tracker ID: <b>135</b><br>Local: <i>Dentro da Entrada</i>", "<b>Frame 880</b><br>Confiança: <b>0.0145</b><br>IoU com GT: 0.6221<br>Tracker ID: <b>Sem Track</b><br>Local: <i>Dentro da Entrada</i>"]}, {"x": [849, 850, 857, 858, 859, 861, 862, 864, 866], "y": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "mode": "markers", "name": "Falhas do Modelo (Miss / FN)", "marker": {"size": 12, "symbol": "x", "color": "#e74c3c", "line": {"width": 3, "color": "#e74c3c"}}, "hoverinfo": "text", "text": ["<b>Frame 849: MODELO NÃO ACHOU NADA (Miss / FN)!</b><br>Local: <b>Borda da Imagem (Lateral Direita — Imagem Parcial)</b><br><i>Ground Truth Real Presente (asa/corpo na borda x ≥ 684px)</i>", "<b>Frame 850: MODELO NÃO ACHOU NADA (Miss / FN)!</b><br>Local: <b>Borda da Imagem (Lateral Direita — Imagem Parcial)</b><br><i>Ground Truth Real Presente (asa/corpo na borda x ≥ 684px)</i>", "<b>Frame 857: MODELO NÃO ACHOU NADA (Miss / FN)!</b><br>Local: Fora da Entrada<br>Ground Truth Real Presente", "<b>Frame 858: MODELO NÃO ACHOU NADA (Miss / FN)!</b><br>Local: Fora da Entrada<br>Ground Truth Real Presente", "<b>Frame 859: MODELO NÃO ACHOU NADA (Miss / FN)!</b><br>Local: Fora da Entrada<br>Ground Truth Real Presente", "<b>Frame 861: MODELO NÃO ACHOU NADA (Miss / FN)!</b><br>Local: Fora da Entrada<br>Ground Truth Real Presente", "<b>Frame 862: MODELO NÃO ACHOU NADA (Miss / FN)!</b><br>Local: Fora da Entrada<br>Ground Truth Real Presente", "<b>Frame 864: MODELO NÃO ACHOU NADA (Miss / FN)!</b><br>Local: Fora da Entrada<br>Ground Truth Real Presente", "<b>Frame 866: MODELO NÃO ACHOU NADA (Miss / FN)!</b><br>Local: Fora da Entrada<br>Ground Truth Real Presente"]}];
+        var pLayout = {"title": {"text": "Ciclo de Vida & Nível de Confiança — Ground Truth ID 11 (32 frames)", "font": {"size": 18, "color": "#58a6ff"}}, "paper_bgcolor": "#161b22", "plot_bgcolor": "#0d1117", "font": {"color": "#c9d1d9", "family": "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"}, "xaxis": {"title": "Número do Frame", "gridcolor": "#21262d", "zerolinecolor": "#30363d", "showgrid": true, "range": [845, 892]}, "yaxis": {"title": "Nível de Confiança da Identificação", "range": [-0.08, 1.22], "gridcolor": "#21262d", "zerolinecolor": "#30363d", "showgrid": true}, "hovermode": "closest", "legend": {"orientation": "h", "y": 1.18, "x": 0.0, "font": {"color": "#c9d1d9", "size": 12}}, "shapes": [{"type": "rect", "xref": "x", "yref": "y", "x0": 866.5, "x1": 880.5, "y0": 0.0, "y1": 1.05, "fillcolor": "rgba(241, 196, 15, 0.18)", "line": {"color": "#f1c40f", "width": 1.5, "dash": "dot"}, "layer": "below"}, {"type": "line", "xref": "x", "yref": "y", "x0": 867, "x1": 867, "y0": 0.0, "y1": 1.05, "line": {"color": "#f1c40f", "width": 1.5, "dash": "dash"}}, {"type": "line", "xref": "x", "yref": "y", "x0": 880, "x1": 880, "y0": 0.0, "y1": 1.05, "line": {"color": "#f1c40f", "width": 1.5, "dash": "dash"}}, {"type": "rect", "xref": "x", "yref": "y", "x0": 848.5, "x1": 850.5, "y0": 0.0, "y1": 1.05, "fillcolor": "rgba(52, 152, 219, 0.16)", "line": {"color": "#3498db", "width": 1.5, "dash": "dot"}, "layer": "below"}, {"type": "line", "xref": "x", "yref": "y", "x0": 849, "x1": 849, "y0": 0.0, "y1": 1.05, "line": {"color": "#3498db", "width": 1.5, "dash": "dash"}}, {"type": "line", "xref": "x", "yref": "y", "x0": 850, "x1": 850, "y0": 0.0, "y1": 1.05, "line": {"color": "#3498db", "width": 1.5, "dash": "dash"}}, {"type": "line", "xref": "x", "yref": "y", "x0": 847, "x1": 882, "y0": 0.35, "y1": 0.35, "line": {"color": "#f39c12", "width": 1.5, "dash": "dash"}}, {"type": "line", "xref": "x", "yref": "y", "x0": 847, "x1": 882, "y0": 0.15, "y1": 0.15, "line": {"color": "#e74c3c", "width": 1.5, "dash": "dash"}}], "annotations": [{"x": 873.5, "y": 1.07, "xref": "x", "yref": "y", "text": "Área da entrada (F867-880)", "showarrow": false, "align": "center", "font": {"color": "#f1c40f", "size": 11, "weight": "bold"}}, {"x": 849.5, "y": 1.12, "xref": "x", "yref": "y", "text": "Borda da Imagem (F849-850)<br><span style='font-size:9px;color:#5dade2;'>Imagem Parcial (x ≥ 684px)</span>", "showarrow": false, "align": "center", "font": {"color": "#3498db", "size": 10, "weight": "bold"}}, {"x": 881, "y": 0.35, "xref": "x", "yref": "y", "text": "byte_track_thresh (0.35)", "showarrow": false, "xanchor": "left", "font": {"color": "#f39c12", "size": 10}}, {"x": 881, "y": 0.15, "xref": "x", "yref": "y", "text": "min_conf (0.15)", "showarrow": false, "xanchor": "left", "font": {"color": "#e74c3c", "size": 10}}, {"x": 870, "y": 0.7595719695091248, "xref": "x", "yref": "y", "text": "⚠️ Troca ID: 136 ➔ 135<br>(Frame 870 | DENTRO da Entrada)", "showarrow": true, "arrowhead": 2, "arrowsize": 1, "arrowcolor": "#e74c3c", "ax": 0, "ay": -45, "bgcolor": "#3d1618", "bordercolor": "#e74c3c", "borderwidth": 1, "font": {"size": 11, "color": "#f1948a"}}]};
+        var pConfig = {"responsive": true, "displayModeBar": true};
+        Plotly.newPlot('plotly-div', pData, pLayout, pConfig);
+    </script>
+</body>
+</html>

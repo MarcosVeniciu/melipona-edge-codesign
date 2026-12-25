@@ -1,0 +1,44 @@
+% ==========================================================================
+% AUDITORIA DE DADOS E RASTREABILIDADE FORENSE — SUBSEÇÃO 5.3
+% Título: Tabela 5.4: Comparativo de Trackers e Métodos de Filtragem Estática
+% Fontes Primárias Auditadas:
+%   • disertacao/relatorio_comparativo_trackers_fluxo.md
+%   • comparacao_trackers/bytetrack_otimizado/metricas_por_gt_id.csv
+%   • comparacao_trackers/ocsort_otimizado/metricas_por_gt_id.csv
+%   • comparacao_trackers/botsort_baseline/metricas_por_gt_id.csv
+%   • comparacao_trackers/bytetrack_otimizado/bytetrack_otimizado.md
+%   • disertacao/testes_gpu/rtdetr_l/auditoria/dezembro_120fps/metadados_auditoria.json
+%   • disertacao/testes_gpu/rtdetr_l/auditoria/dezembro_120fps/gt_id_9/analise_falhas_gt_id_9.md
+%   • disertacao/testes_gpu/rtdetr_l/auditoria/dezembro_120fps/gt_id_9/ciclo_vida_gt_id_9.html
+%   • disertacao/testes_gpu/rtdetr_l/auditoria/dezembro_120fps/gt_id_9/frames_falha/frame_07028_baixa_confianca.png
+%   • disertacao/testes_gpu/rtdetr_l/auditoria/dezembro_120fps/gt_id_9/frames_falha/frame_07069_baixa_confianca.png
+% Geração 100% dinâmica via scripts Python e módulo comum.py.
+% ==========================================================================
+\begin{table*}[tbp]
+    \centering
+    \small
+    \setlength{\tabcolsep}{3.8pt}
+    \caption[Comparativo de rastreadores e ablação de filtros cinemáticos]{Desempenho comparativo de rastreadores e ablação de filtros cinemáticos para contagem de fluxo em entrada sem rampa (subsegmento interno de validação de Dezembro/2025, $44\text{--}55\text{ s}$, quadros $5.281\text{--}6.600$, $1.320$ quadros [$18{,}4\%$ do vídeo de $7.157$ quadros], $5$ trajetórias de referência, detector RT-DETR-l). Valores percentuais em (\%).}
+    \label{tab:comparativo_trackers_filtros}
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{c c c c c c c c c c c}
+        \toprule
+        \textbf{Rastreador} & \textbf{Tempo (s)} & \textbf{HOTA (\%)} & \textbf{IDF1 (\%)} & \textbf{Recall (\%)} & \textbf{Técnica de Filtragem} & \textbf{Critério de Corte} & \textbf{In} & \textbf{Out} & \textbf{Inc} & \textbf{Acurácia Fluxo (\%)} \\
+        \midrule
+        \multirow{3}{*}{ByteTrack (Otimizado)} & \multirow{3}{*}{\textbf{7,51}} & \multirow{3}{*}{45,56} & \multirow{3}{*}{61,16} & \multirow{3}{*}{92,9} & Euclidiano Líquido & $\Delta_{\text{net}} \ge 30{,}0\text{ px}$ & 3 & 0 & 1 & \textbf{100,0} \\
+        & & & & & Odometria / Retidão & $S_{\text{ret}} \ge 0{,}25 \land \Delta_{\text{net}} \ge 10\text{ px}$ & 3 & 0 & 1 & 80,0 \\
+        & & & & & Dispersão RMS & $r_{\text{RMS}} \ge 15{,}0\text{ px}$ & 3 & 0 & 0 & \textbf{100,0} \\
+        \midrule
+        \multirow{3}{*}{OC-SORT (Otimizado)} & \multirow{3}{*}{7,84} & \multirow{3}{*}{\textbf{51,30}} & \multirow{3}{*}{\textbf{73,73}} & \multirow{3}{*}{95,4} & Euclidiano Líquido & $\Delta_{\text{net}} \ge 30{,}0\text{ px}$ & 3 & 0 & 0 & 75,0 \\
+        & & & & & Odometria / Retidão & $S_{\text{ret}} \ge 0{,}25 \land \Delta_{\text{net}} \ge 10\text{ px}$ & 3 & 0 & 1 & 80,0 \\
+        & & & & & Dispersão RMS & $r_{\text{RMS}} \ge 15{,}0\text{ px}$ & 3 & 0 & 0 & \textbf{100,0} \\
+        \midrule
+        \multirow{3}{*}{BoT-SORT (Baseline)} & \multirow{3}{*}{7,91} & \multirow{3}{*}{46,33} & \multirow{3}{*}{61,96} & \multirow{3}{*}{96,8} & Euclidiano Líquido & $\Delta_{\text{net}} \ge 30{,}0\text{ px}$ & 3 & 0 & 0 & 75,0 \\
+        & & & & & Odometria / Retidão & $S_{\text{ret}} \ge 0{,}25 \land \Delta_{\text{net}} \ge 10\text{ px}$ & 3 & 0 & 1 & 80,0 \\
+        & & & & & Dispersão RMS & $r_{\text{RMS}} \ge 15{,}0\text{ px}$ & 3 & 0 & 0 & \textbf{100,0} \\
+        \bottomrule
+    \end{tabular}%
+    }
+    \vspace{1.5mm}
+    \parbox{\textwidth}{\footnotesize \textit{Nota:} Avaliado sobre o subsegmento interno de $44\text{--}55\text{ s}$ (quadros $5.281\text{--}6.600$, $1.320$ quadros, $18{,}4\%$ de sobreposição) do vídeo integral de teste de Dezembro/2025 ($7.157$ quadros, Tabela~\ref{tab:mot_dezembro_120fps_geral}). Índice de retidão $S_{\text{ret}} = \Delta_{\text{net}} / D_{\text{odo}}$. Assimetria de configuração: \textbf{ByteTrack (Otimizado)} ($\tau_{\text{high}}=0{,}35$, $\tau_{\text{low}}=0{,}15$, $\tau_{\text{match}}=0{,}90$, buffer $120$, $\text{min\_conf}=0{,}15$, ajustado por inspeção forense de \texttt{GT \#8}) e \textbf{OC-SORT (Otimizado)} ($\text{det\_thresh}=0{,}35$, $\Delta t=3$, $\text{inertia}=0{,}20$, $\text{iou}=0{,}30$, $\text{max\_age}=120$, $\text{use\_byte}=\text{True}$, $\text{min\_conf}=0{,}15$) operam com pré-filtro $0{,}15$, enquanto \textbf{BoT-SORT (Baseline)} usa $\text{track\_high}=0{,}52$, $\text{match}=0{,}83$, buffer $84$, $\text{min\_conf}=0{,}33$, $\text{with\_reid}=\text{False}$ e $\text{use\_cmc}=\text{False}$. Siglas: \textbf{In} = Entradas de campeiras; \textbf{Out} = Saídas; \textbf{Inc} = Trajetórias incertas / sentinelas estáticas.}
+\end{table*}

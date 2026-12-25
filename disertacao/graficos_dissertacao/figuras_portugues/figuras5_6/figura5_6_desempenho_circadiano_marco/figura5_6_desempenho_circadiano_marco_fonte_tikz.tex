@@ -1,0 +1,202 @@
+% ==========================================================================
+% CÓDIGO-FONTE TIKZ ORIGINAL — figura5_6_desempenho_circadiano_marco
+% Este arquivo contém o código TikZ puro para edições manuais ou compilação local.
+% ==========================================================================
+% ==========================================================================
+% AUDITORIA DE DADOS E RASTREABILIDADE FORENSE — SUBSEÇÃO 5.6
+% Título: Figura 5.6: Robustez Circadiana e Mitigação de Deriva de Domínio em Março
+% Fontes Primárias Auditadas:
+%   • testes_gpu/resultado_consolidado_bateria.csv
+%   • testes_raspberry/resultado_consolidado_bateria_hef.csv
+% Geração 100% dinâmica via scripts Python e módulo comum.py.
+% ==========================================================================
+% Requer no preâmbulo: \usetikzlibrary{arrows.meta,patterns}
+\begin{figure*}[htbp]
+    \centering
+    \resizebox{\textwidth}{!}{%
+    \begin{tikzpicture}[
+        x=0.81cm, y=0.90cm,
+        >=Stealth,
+        every node/.style={font=\small}
+    ]
+
+        % ==================================================================
+        % PAINEL (a): Dinâmica Circadiana de Rastreamento (HOTA e IDF1)
+        % ==================================================================
+        \begin{scope}[shift={(0,0)}]
+            % Título Conciso do Painel (a)
+            \node[font=\normalsize\bfseries, text=black!90] at (3.0, 6.85) {(a) Dinâmica Circadiana de Rastreio};
+
+            % Legenda Painel (a) - Caixa Superior Externa (3 linhas x 2 colunas)
+            \draw[fill=white, draw=gray!35, rounded corners=3pt] (-0.45, 4.85) rectangle (7.10, 6.45);
+            
+            % Linha 1 da Legenda (y = 6.12)
+            \draw[very thick, color=teal!85!black] (-0.25, 6.12) -- (0.25, 6.12);
+            \fill[teal!85!black] (0.00, 6.12) circle (1.6pt);
+            \node[right, font=\scriptsize] at (0.30, 6.12) {HOTA (Cust. INT8)};
+
+            \draw[very thick, color=purple!85!black] (3.65, 6.12) -- (4.15, 6.12);
+            \fill[purple!85!black] (3.90 - 0.05, 6.12 - 0.05) rectangle (3.90 + 0.05, 6.12 + 0.05);
+            \node[right, font=\scriptsize] at (4.20, 6.12) {HOTA (RT-DETR-l)};
+
+            % Linha 2 da Legenda (y = 5.65)
+            \draw[thick, dashed, color=teal!70!black] (-0.25, 5.65) -- (0.25, 5.65);
+            \node[right, font=\scriptsize] at (0.30, 5.65) {HOTA (Cust. FP32)};
+
+            \draw[thick, dashdotted, color=blue!70!black] (3.65, 5.65) -- (4.15, 5.65);
+            \node[right, font=\scriptsize] at (4.20, 5.65) {IDF1 (Cust. INT8)};
+
+            % Linha 3 da Legenda (y = 5.18)
+            \draw[thick, dotted, color=orange!90!black] (-0.25, 5.18) -- (0.25, 5.18);
+            \fill[orange!90!black] (0.00, 5.18 + 0.07) -- (0.00 - 0.06, 5.18 - 0.05) -- (0.00 + 0.06, 5.18 - 0.05) -- cycle;
+            \node[right, font=\scriptsize] at (0.30, 5.18) {HOTA (Std. INT8)};
+
+            \draw[thick, dashdotted, color=purple!50!gray] (3.65, 5.18) -- (4.15, 5.18);
+            \node[right, font=\scriptsize] at (4.20, 5.18) {IDF1 (RT-DETR-l)};
+
+            % Grade Horizontal de Score (0% a 100%)
+            \draw[step=1cm, gray!20, very thin] (0, 0) grid (6.0, 4.5);
+            \foreach \y/\rot in {0.00/0\%, 0.90/20\%, 1.80/40\%, 2.70/60\%, 3.60/80\%, 4.50/100\%} {
+                \draw[gray!35, thin] (0, \y) -- (6.0, \y);
+                \node[left, font=\footnotesize, text=gray!85] at (-0.08, \y) {\rot};
+            }
+            \foreach \x/\rot in {0.00/10h00, 1.50/12h00, 3.00/15h00, 4.50/17h00, 6.00/18h00} {
+                \draw[gray!35, thin] (\x, 0) -- (\x, 4.5);
+                \node[below, font=\footnotesize\bfseries, text=black!85] at (\x, -0.14) {\rot};
+            }
+
+            % Eixos
+            \draw[->, thick, color=black!85] (0, 0) -- (6.3, 0);
+            \draw[->, thick, color=black!85] (0, 0) -- (0, 4.7);
+
+            % Rótulos dos Eixos
+            \node[below, font=\small\bfseries, text=black!90] at (3.0, -0.62) {Horário};
+            \node[above, rotate=90, font=\small\bfseries, text=black!90] at (-1.00, 2.25) {Métrica [\%]};
+
+            % 1. RT-DETR-l GPU FP32 (HOTA)
+            \draw[very thick, color=purple!85!black] (0.00, 1.79) -- (1.50, 2.66) -- (3.00, 2.51) -- (4.50, 2.74) -- (6.00, 1.72);
+            \foreach \x/\y in {0.00/1.79, 1.50/2.66, 3.00/2.51, 4.50/2.74, 6.00/1.72} {
+                \fill[purple!85!black] (\x - 0.06, \y - 0.06) rectangle (\x + 0.06, \y + 0.06);
+            }
+
+            % 2. YOLO26-Custom NPU INT8 (HOTA)
+            \draw[very thick, color=teal!85!black] (0.00, 1.90) -- (1.50, 2.01) -- (3.00, 1.21) -- (4.50, 2.63) -- (6.00, 0.00);
+            \foreach \x/\y in {0.00/1.90, 1.50/2.01, 3.00/1.21, 4.50/2.63, 6.00/0.00} {
+                \fill[teal!85!black] (\x, \y) circle (2.0pt);
+            }
+
+            % 3. YOLO26-Custom GPU FP32 (HOTA)
+            \draw[thick, dashed, color=teal!70!black] (0.00, 1.90) -- (1.50, 1.81) -- (3.00, 1.23) -- (4.50, 2.72) -- (6.00, 0.00);
+
+            % 4. YOLO26n Standard NPU INT8 (HOTA)
+            \draw[thick, dotted, color=orange!90!black] (0.00, 1.40) -- (1.50, 1.61) -- (3.00, 0.83) -- (4.50, 1.89) -- (6.00, 0.02);
+            \foreach \x/\y in {0.00/1.40, 1.50/1.61, 3.00/0.83, 4.50/1.89, 6.00/0.02} {
+                \fill[orange!90!black] (\x, \y + 0.08) -- (\x - 0.07, \y - 0.06) -- (\x + 0.07, \y - 0.06) -- cycle;
+            }
+
+            % 5. RT-DETR-l GPU FP32 (IDF1)
+            \draw[thick, dashdotted, color=purple!50!gray] (0.00, 2.17) -- (1.50, 3.57) -- (3.00, 3.53) -- (4.50, 3.80) -- (6.00, 2.21);
+
+            % 6. YOLO26-Custom NPU INT8 (IDF1)
+            \draw[thick, dashdotted, color=blue!70!black] (0.00, 2.61) -- (1.50, 2.73) -- (3.00, 0.56) -- (4.50, 3.89) -- (6.00, 0.00);
+
+            % Anotações de Fenômenos
+            \node[align=center, font=\scriptsize, text=purple!90!black, fill=white, inner sep=1.5pt, rounded corners=2pt, draw=purple!30] at (2.80, 1.05) {Atenção Global\\(Preserva 18h)};
+            \draw[->, thin, color=purple!80!black] (4.05, 1.15) -- (5.88, 1.70);
+
+            \node[align=center, font=\scriptsize, text=teal!90!black, fill=white, inner sep=1.5pt, rounded corners=2pt, draw=teal!30] at (2.95, 4.00) {Pico Crepúsculo\\($86{,}4\%$ IDF1)};
+            \draw[->, thin, color=teal!80!black] (3.85, 3.96) -- (4.42, 3.88);
+        \end{scope}
+
+        % ==================================================================
+        % PAINEL (b): Mitigação de Deriva de Domínio (Contagem de FP e FN)
+        % ==================================================================
+        \begin{scope}[shift={(9.6,0)}]
+            % Título Conciso do Painel (b)
+            \node[font=\normalsize\bfseries, text=black!90] at (3.1, 6.85) {(b) Decomposição de Erros (FP vs. FN)};
+
+            % Legenda Painel (b) - Caixa Superior Externa (3 linhas x 2 colunas)
+            \draw[fill=white, draw=gray!35, rounded corners=3pt] (-1.00, 4.85) rectangle (8.05, 6.45);
+            
+            % Linha 1 da Legenda (y = 6.12)
+            \draw[very thick, color=red!80!black] (-0.80, 6.12) -- (-0.30, 6.12);
+            \fill[red!80!black] (-0.55, 6.12) circle (1.6pt);
+            \node[right, font=\scriptsize] at (-0.25, 6.12) {FP: RT-DETR (ROI-Base)};
+
+            \draw[thick, dashdotted, color=purple!80!black] (3.95, 6.12) -- (4.45, 6.12);
+            \node[right, font=\scriptsize] at (4.50, 6.12) {FN: RT-DETR (ROI-Base)};
+
+            % Linha 2 da Legenda (y = 5.65)
+            \draw[very thick, color=teal!85!black] (-0.80, 5.65) -- (-0.30, 5.65);
+            \fill[teal!85!black] (-0.55 - 0.05, 5.65 - 0.05) rectangle (-0.55 + 0.05, 5.65 + 0.05);
+            \node[right, font=\scriptsize] at (-0.25, 5.65) {FP: Cust. (ROI-Adapt)};
+
+            \draw[thick, dashdotted, color=blue!80!black] (3.95, 5.65) -- (4.45, 5.65);
+            \node[right, font=\scriptsize] at (4.50, 5.65) {FN: Cust. (ROI-Adapt)};
+
+            % Linha 3 da Legenda (y = 5.18)
+            \draw[thick, dashed, color=orange!90!black] (-0.80, 5.18) -- (-0.30, 5.18);
+            \node[right, font=\scriptsize] at (-0.25, 5.18) {FP: Std. (ROI-Adapt)};
+
+            \draw[thick, dashdotted, color=orange!80!black] (3.95, 5.18) -- (4.45, 5.18);
+            \node[right, font=\scriptsize] at (4.50, 5.18) {FN: Std. (ROI-Adapt)};
+
+            % Grade Horizontal de Contagem de Erros (0 a 4000)
+            \draw[step=1cm, gray!20, very thin] (0, 0) grid (6.0, 4.5);
+            \foreach \y/\rot in {0.00/0, 1.12/1.000, 2.25/2.000, 3.38/3.000, 4.50/4.000} {
+                \draw[gray!35, thin] (0, \y) -- (6.0, \y);
+                \node[left, font=\footnotesize, text=gray!85] at (-0.08, \y) {\rot};
+            }
+            \foreach \x/\rot in {0.00/10h00, 1.50/12h00, 3.00/15h00, 4.50/17h00, 6.00/18h00} {
+                \draw[gray!35, thin] (\x, 0) -- (\x, 4.5);
+                \node[below, font=\footnotesize\bfseries, text=black!85] at (\x, -0.14) {\rot};
+            }
+
+            % Eixos
+            \draw[->, thick, color=black!85] (0, 0) -- (6.3, 0);
+            \draw[->, thick, color=black!85] (0, 0) -- (0, 4.7);
+
+            % Rótulos dos Eixos
+            \node[below, font=\small\bfseries, text=black!90] at (3.0, -0.62) {Horário};
+            \node[above, rotate=90, font=\small\bfseries, text=black!90] at (-1.15, 2.25) {Contagem de Erros};
+
+            % Falso Positivo (FP) RT-DETR-l (V19 sem Março - Explosão de Ruído)
+            \draw[very thick, color=red!80!black] (0.00, 1.47) -- (1.50, 0.02) -- (3.00, 0.41) -- (4.50, 0.16) -- (6.00, 1.70);
+            \foreach \x/\y in {0.00/1.47, 1.50/0.02, 3.00/0.41, 4.50/0.16, 6.00/1.70} {
+                \fill[red!80!black] (\x, \y) circle (2.0pt);
+            }
+
+            % Falso Positivo (FP) YOLO26-Custom NPU (V20 com Regularização)
+            \draw[very thick, color=teal!85!black] (0.00, 0.10) -- (1.50, 0.15) -- (3.00, 2.04) -- (4.50, 0.01) -- (6.00, 0.00);
+            \foreach \x/\y in {0.00/0.10, 1.50/0.15, 3.00/2.04, 4.50/0.01, 6.00/0.00} {
+                \fill[teal!85!black] (\x - 0.05, \y - 0.05) rectangle (\x + 0.05, \y + 0.05);
+            }
+
+            % Falso Positivo (FP) YOLO26n Standard NPU (V20 com Regularização)
+            \draw[thick, dashed, color=orange!90!black] (0.00, 0.33) -- (1.50, 0.10) -- (3.00, 2.30) -- (4.50, 0.42) -- (6.00, 0.00);
+
+            % Falso Negativo (FN) RT-DETR-l
+            \draw[thick, dashdotted, color=purple!80!black] (0.00, 0.29) -- (1.50, 0.15) -- (3.00, 0.86) -- (4.50, 0.11) -- (6.00, 0.19);
+
+            % Falso Negativo (FN) YOLO26-Custom NPU
+            \draw[thick, dashdotted, color=blue!80!black] (0.00, 0.58) -- (1.50, 0.37) -- (3.00, 3.52) -- (4.50, 0.20) -- (6.00, 1.12);
+
+            % Falso Negativo (FN) YOLO26n Standard NPU
+            \draw[thick, dashdotted, color=orange!80!black] (0.00, 0.74) -- (1.50, 0.48) -- (3.00, 3.96) -- (4.50, 0.55) -- (6.00, 1.12);
+
+            % Anotações Forenses
+            \node[align=center, font=\scriptsize, text=red!85!black, fill=white, inner sep=1.5pt, rounded corners=2pt, draw=red!30] at (1.50, 2.55) {Explosão FP ROI-Base\\(1.303 FPs)};
+            \draw[->, thin, color=red!80!black] (0.85, 2.20) -- (0.08, 1.54);
+
+            \node[align=center, font=\scriptsize, text=teal!90!black, fill=white, inner sep=1.5pt, rounded corners=2pt, draw=teal!30] at (1.72, 1.28) {ROI-Adapt: $-93\%$ FPs\\(88 FPs)};
+            \draw[->, thin, color=teal!80!black] (0.78, 1.00) -- (0.10, 0.16);
+
+            \node[align=center, font=\scriptsize, text=red!85!black, fill=white, inner sep=1.5pt, rounded corners=2pt, draw=red!30] at (4.45, 2.65) {Alucinação 18h\\(1.511 FPs)};
+            \draw[->, thin, color=red!80!black] (5.10, 2.30) -- (5.88, 1.78);
+        \end{scope}
+
+    \end{tikzpicture}%
+    }
+    \caption[Dinâmica circadiana e mitigação de falsos positivos]{Dinâmica circadiana em Março/2026 a $120\text{ FPS}$: (a) variação de HOTA e IDF1 entre 10h00 e 18h00; (b) contenção de falsos positivos pelo ROI-Adapt frente ao controle ROI-Base.}
+    \label{fig:desempenho_circadiano_marco}
+\end{figure*}

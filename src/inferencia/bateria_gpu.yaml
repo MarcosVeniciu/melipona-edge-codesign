@@ -1,0 +1,64 @@
+# Configuração de Bateria Granular de Testes para Validação de Modelos GPU (.engine)
+# Módulo: src/inferencia
+
+output_dir: "./resultados_avaliacao/validacao"
+download_dataset: "dataset_v15"
+device: "0"
+batch_size: 1
+imgsz: 640
+conf_thres: 0.25
+
+testes:
+  # ==============================================================================
+  # Modelos YOLO11n (TensorRT)
+  # ==============================================================================
+  - nome: "teste_precisao_yolo11n_fp32"
+    model_path: "/home/marcos.veniciu/melipona-tracking/Modelos/dataset_v15/yolo11n/treino_normal/2026-07-18-H15-M27/weights/engine_models/best_fp32.engine"
+    data: "/home/marcos.veniciu/melipona-tracking/Datasets/em_treino/data.yaml"
+    batch_size: 1
+    imgsz: 640
+    conf_thres: 0.25
+    device: "0"
+
+  - nome: "teste_precisao_yolo11n_fp16"
+    model_path: "/home/marcos.veniciu/melipona-tracking/Modelos/dataset_v15/yolo11n/treino_normal/2026-07-18-H15-M27/weights/engine_models/best_fp16.engine"
+    data: "/home/marcos.veniciu/melipona-tracking/Datasets/em_treino/data.yaml"
+    batch_size: 1
+    imgsz: 640
+    conf_thres: 0.25
+    device: "0"
+
+  - nome: "teste_precisao_yolo11n_int8"
+    model_path: "/home/marcos.veniciu/melipona-tracking/Modelos/dataset_v15/yolo11n/treino_normal/2026-07-18-H15-M27/weights/engine_models/best_int8.engine"
+    data: "/home/marcos.veniciu/melipona-tracking/Datasets/em_treino/data.yaml"
+    batch_size: 1
+    imgsz: 640
+    conf_thres: 0.25
+    device: "0"
+
+  # ==============================================================================
+  # Modelos YOLO26n (TensorRT)
+  # ==============================================================================
+  - nome: "teste_precisao_yolo26n_fp32"
+    model_path: "/home/marcos.veniciu/melipona-tracking/Modelos/dataset_v15/yolo26n/treino_normal/2026-07-18-H12-M59/weights/engine_models/best_fp32.engine"
+    data: "/home/marcos.veniciu/melipona-tracking/Datasets/em_treino/data.yaml"
+    batch_size: 1
+    imgsz: 640
+    conf_thres: 0.25
+    device: "0"
+
+  - nome: "teste_precisao_yolo26n_fp16"
+    model_path: "/home/marcos.veniciu/melipona-tracking/Modelos/dataset_v15/yolo26n/treino_normal/2026-07-18-H12-M59/weights/engine_models/best_fp16.engine"
+    data: "/home/marcos.veniciu/melipona-tracking/Datasets/em_treino/data.yaml"
+    batch_size: 1
+    imgsz: 640
+    conf_thres: 0.25
+    device: "0"
+
+  - nome: "teste_precisao_yolo26n_int8"
+    model_path: "/home/marcos.veniciu/melipona-tracking/Modelos/dataset_v15/yolo26n/treino_normal/2026-07-18-H12-M59/weights/engine_models/best_int8.engine"
+    data: "/home/marcos.veniciu/melipona-tracking/Datasets/em_treino/data.yaml"
+    batch_size: 1
+    imgsz: 640
+    conf_thres: 0.25
+    device: "0"

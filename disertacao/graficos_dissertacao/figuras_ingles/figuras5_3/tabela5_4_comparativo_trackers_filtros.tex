@@ -1,0 +1,44 @@
+% ==========================================================================
+% DATA AUDIT AND FORENSIC TRACEABILITY — SUBSECTION 5.3
+% Title: Table 5.4: Tracker Comparison and Static Filtering Methods
+% Primary Audited Sources:
+%   • disertacao/relatorio_comparativo_trackers_fluxo.md
+%   • comparacao_trackers/bytetrack_otimizado/metricas_por_gt_id.csv
+%   • comparacao_trackers/ocsort_otimizado/metricas_por_gt_id.csv
+%   • comparacao_trackers/botsort_baseline/metricas_por_gt_id.csv
+%   • comparacao_trackers/bytetrack_otimizado/bytetrack_otimizado.md
+%   • disertacao/testes_gpu/rtdetr_l/auditoria/dezembro_120fps/metadados_auditoria.json
+%   • disertacao/testes_gpu/rtdetr_l/auditoria/dezembro_120fps/gt_id_9/analise_falhas_gt_id_9.md
+%   • disertacao/testes_gpu/rtdetr_l/auditoria/dezembro_120fps/gt_id_9/ciclo_vida_gt_id_9.html
+%   • disertacao/testes_gpu/rtdetr_l/auditoria/dezembro_120fps/gt_id_9/frames_falha/frame_07028_baixa_confianca.png
+%   • disertacao/testes_gpu/rtdetr_l/auditoria/dezembro_120fps/gt_id_9/frames_falha/frame_07069_baixa_confianca.png
+% 100% dynamically generated via Python scripts and comum.py module.
+% ==========================================================================
+\begin{table*}[tbp]
+    \centering
+    \small
+    \setlength{\tabcolsep}{3.8pt}
+    \caption[Tracker comparison and kinematic filter ablation]{Comparative performance of trackers and ablation of kinematic filters for flow counting at a rampless entrance (December 2025 internal validation subsegment 44--55\,s, frames 5,281--6,600, $1,320$ frames [$18.4\%$ of the $7,157$-frame test video], $5$ ground-truth trajectories, RT-DETR-l detector). Percentage values in (\%).}
+    \label{tab:comparativo_trackers_filtros}
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{c c c c c c c c c c c}
+        \toprule
+        \textbf{Tracker} & \textbf{Time (s)} & \textbf{HOTA (\%)} & \textbf{IDF1 (\%)} & \textbf{Recall (\%)} & \textbf{Filtering Technique} & \textbf{Cutoff Criterion} & \textbf{In} & \textbf{Out} & \textbf{Unc} & \textbf{Flow Accuracy (\%)} \\
+        \midrule
+        \multirow{3}{*}{ByteTrack (Optimized)} & \multirow{3}{*}{\textbf{7.51}} & \multirow{3}{*}{45.56} & \multirow{3}{*}{61.16} & \multirow{3}{*}{92.9} & Net Euclidean & $\Delta_{\text{net}} \ge 30.0\text{ px}$ & 3 & 0 & 1 & \textbf{100.0} \\
+        & & & & & Odometry / Straightness & $S_{\text{str}} \ge 0.25 \land \Delta_{\text{net}} \ge 10\text{ px}$ & 3 & 0 & 1 & 80.0 \\
+        & & & & & RMS Dispersion & $r_{\text{RMS}} \ge 15.0\text{ px}$ & 3 & 0 & 0 & \textbf{100.0} \\
+        \midrule
+        \multirow{3}{*}{OC-SORT (Optimized)} & \multirow{3}{*}{7.84} & \multirow{3}{*}{\textbf{51.30}} & \multirow{3}{*}{\textbf{73.73}} & \multirow{3}{*}{95.4} & Net Euclidean & $\Delta_{\text{net}} \ge 30.0\text{ px}$ & 3 & 0 & 0 & 75.0 \\
+        & & & & & Odometry / Straightness & $S_{\text{str}} \ge 0.25 \land \Delta_{\text{net}} \ge 10\text{ px}$ & 3 & 0 & 1 & 80.0 \\
+        & & & & & RMS Dispersion & $r_{\text{RMS}} \ge 15.0\text{ px}$ & 3 & 0 & 0 & \textbf{100.0} \\
+        \midrule
+        \multirow{3}{*}{BoT-SORT (Baseline)} & \multirow{3}{*}{7.91} & \multirow{3}{*}{46.33} & \multirow{3}{*}{61.96} & \multirow{3}{*}{96.8} & Net Euclidean & $\Delta_{\text{net}} \ge 30.0\text{ px}$ & 3 & 0 & 0 & 75.0 \\
+        & & & & & Odometry / Straightness & $S_{\text{str}} \ge 0.25 \land \Delta_{\text{net}} \ge 10\text{ px}$ & 3 & 0 & 1 & 80.0 \\
+        & & & & & RMS Dispersion & $r_{\text{RMS}} \ge 15.0\text{ px}$ & 3 & 0 & 0 & \textbf{100.0} \\
+        \bottomrule
+    \end{tabular}%
+    }
+    \vspace{1.5mm}
+    \parbox{\textwidth}{\footnotesize \textit{Note:} Evaluated on the internal $44\text{--}55\text{ s}$ subsegment (frames $5,281\text{--}6,600$, $1,320$ frames, $18.4\%$ overlap) of the full December 2025 test video ($7,157$ frames, Table~\ref{tab:mot_dezembro_120fps_geral}). Straightness index $S_{\text{str}} = \Delta_{\text{net}} / D_{\text{odo}}$. Configuration asymmetry: \textbf{ByteTrack (Optimized)} ($\tau_{\text{high}}=0.35$, $\tau_{\text{low}}=0.15$, $\tau_{\text{match}}=0.90$, buffer $120$, $\text{min\_conf}=0.15$, tuned via forensic inspection of \texttt{GT \#8}) and \textbf{OC-SORT (Optimized)} ($\text{det\_thresh}=0.35$, $\Delta t=3$, $\text{inertia}=0.20$, $\text{iou}=0.30$, $\text{max\_age}=120$, $\text{use\_byte}=\text{True}$, $\text{min\_conf}=0.15$) share the $0.15$ pre-filter, whereas \textbf{BoT-SORT (Baseline)} uses $\text{track\_high}=0.52$, $\text{match}=0.83$, buffer $84$, $\text{min\_conf}=0.33$, $\text{with\_reid}=\text{False}$, and $\text{use\_cmc}=\text{False}$. Acronyms: \textbf{In} = Forager entries; \textbf{Out} = Exits; \textbf{Unc} = Uncertain trajectories / static guards.}
+\end{table*}

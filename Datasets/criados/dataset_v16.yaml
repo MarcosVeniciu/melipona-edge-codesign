@@ -1,0 +1,14 @@
+dataset_base: abelhas-v4-v11
+gdrive_file_id: 1PRrUdYwL8r-k4KKKQJK9y_xfc6pB2wMl
+imgsz: 1280
+origem: google_drive
+sahi: false
+splits: treino (80%), val (20%), teste (0%)
+json_split: 2026-07-16-H23-M25-Abelhas-V4-11_split_config
+transformacoes_aplicadas:
+- Nenhuma
+comentarios: 
+- As imagens de treino foram selecionadas do dias 11/12 15h ate o dia 12/12 as 09:59 (2025_12_12_h09_M59_S59). 
+- As imagens de validacao foram selecionadas do dia 12/12 a partir das 10:30 ate as 13:30 (2025_12_12_h13_M30_S00).
+- Incluimos 4% das imagens de fundo como sendo a do novo dominio, imagens_revisadas_2026_03_06_h07_M41-M59.
+- O video disponivel para teste foi o 2025_12_12_h14_M59_S50, com um gap de aproximadamente 1h:30min.

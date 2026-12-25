@@ -1,0 +1,33 @@
+# Dependências para cálculo de MOTA e ajuste de hiperparâmetros (mota_venv)
+
+# NumPy 2.2.x compatível com Numba e ensemble-boxes
+numpy>=2.2.0,<2.3.0
+scipy>=1.14.0
+scikit-learn>=1.5.0
+numba
+ensemble-boxes
+
+# Visualização e manipulação de dados
+pandas
+seaborn
+matplotlib
+pyyaml
+tqdm
+tabulate==0.10.0
+opencv-python
+python-dotenv
+imageio-ffmpeg>=0.5.1
+
+# Detecção, Tracking e Métricas MOT
+sahi
+ultralytics
+motmetrics
+boxmot
+PyTurboJPEG<2.0.0
+nvidia-modelopt[onnx]>=0.44
+
+# Telemetria e Monitoramento de GPU
+nvidia-ml-py==13.610.43
+
+# Otimização Bayesiana
+scikit-optimize

@@ -1,0 +1,54 @@
+% ==========================================================================
+% AUDITORIA DE DADOS E RASTREABILIDADE FORENSE — SUBSEÇÃO 5.7
+% Título: Tabela 5.10: Síntese Transversal de Engenharia — Workstation vs. Borda
+% Fontes Primárias Auditadas:
+%   • testes_gpu/stress_gpu/throughput/resultado_throughput_gpu.csv
+%   • testes_raspberry/stress_npu/throughput/metricas_stress_yolo26n_custom_batch1_nivel_3.csv
+%   • testes_raspberry/stress_npu/throughput/metricas_stress_yolo26n_batch1_nivel_3.csv
+%   • testes_raspberry/stress_npu/termico_energia_custom/metricas_stress_yolo26n_custom_batch1_nivel_3.csv
+%   • testes_raspberry/stress_npu/termico_energia_standard/metricas_stress_yolo26n_batch1_nivel_3.csv
+%   • modelos_raspberry/yolo26n_custom_batch1_nivel_3.hef
+%   • modelos_raspberry/yolo26n_batch1_nivel_3.hef
+% Geração 100% dinâmica via scripts Python e módulo comum.py.
+% ==========================================================================
+% Requer no preâmbulo: \usepackage{array,booktabs}
+\begin{table*}[tbp]
+    \centering
+    \small
+    \caption[Síntese transversal entre a Workstation GPU e a NPU de borda]{Síntese transversal de engenharia entre a estação de trabalho (Workstation GPU) e o nó embarcado de borda (NPU).}
+    \label{tab:comparativo_transversal_borda_gpu}
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{
+        >{\raggedright\arraybackslash}p{3.8cm} 
+        >{\raggedright\arraybackslash}p{4.7cm} 
+        >{\raggedright\arraybackslash}p{4.9cm} 
+        >{\raggedright\arraybackslash}p{4.2cm}
+    }
+        \toprule
+        \textbf{Dimensão / Eixo} & \multicolumn{1}{c}{\textbf{Workstation (GPU RTX 5090)}} & \multicolumn{1}{c}{\textbf{Nó de Borda (NPU Hailo-8L)}} & \multicolumn{1}{c}{\textbf{Impacto Prático / Comparativo}} \\
+        \midrule
+        \multicolumn{4}{l}{\textit{\textbf{1. Arquitetura de Hardware e Modelo}}} \\
+        \addlinespace[2pt]
+        Acelerador / Host & RTX 5090 (32\,GB) + Ryzen 9 7900X & Hailo-8L (13\,TOPS) + RPi 5 (BCM2712) & Silício embarcado de baixa dissipação \\
+        Precisão / Topologia & FP32 / YOLO26-Custom ou RT-DETR-l & INT8 / YOLO26-Custom ($P_3$-Only, 1 Ctx) & Compilação em contexto único sem DDR \\
+        \midrule
+        \multicolumn{4}{l}{\textit{\textbf{2. Desempenho e Vazão de Inferência}}} \\
+        \addlinespace[2pt]
+        Vazão Unitária ($B=1$) & $579{,}9$\text{ FPS} ($1{,}72$\text{ ms}) & $206{,}6$\text{ FPS} ($4{,}84$\text{ ms}) & Ambos superam $120\text{ FPS}$ nativos \\
+        Vazão Máxima em Lote & $1.216{,}9$\text{ FPS} ($B=8$) & $479{,}6$\text{ FPS} ($B=90$) & GPU 2{,}5$\times$ mais rápida em lote \\
+        Vazão Ponta a Ponta (MOT) & $242{,}9$\text{ FPS} (Pipeline GPU) & $173{,}0$\text{ FPS} (Pipeline NPU+CPU) & Operação em tempo real ($> 120\text{ FPS}$) \\
+        \midrule
+        \multicolumn{4}{l}{\textit{\textbf{3. Eficiência Energética e Regime Térmico}}} \\
+        \addlinespace[2pt]
+        Potência / Eficiência & $\approx 350\text{--}450\,\text{W}$ / $2{,}71\,\text{FPS/W}$ (Est. TDP) & $2{,}83\text{--}3{,}80\,\text{W}$ / $169{,}6\,\text{FPS/W}$ ($2{,}11\text{--}3{,}50\,\text{W}$ 600\,s) & Redução de $\approx 124\times$ no consumo ($62{,}6\times$ efic.) \\
+        Densidade / Térmica & $\approx 2{,}7\,\text{quadros/J}$ (Est. TDP) / $65\text{--}75\,^\circ\text{C}$ & $72{,}9\text{--}169{,}6\,\text{quadros/J}$ / $39{,}9\text{--}41{,}9\,^\circ\text{C}$ ($53{,}0\,^\circ\text{C}$ máx. 600\,s) & Margem térmica $\ge 27{,}0\,^\circ\text{C}$ abaixo do limite \\
+        \midrule
+        \multicolumn{4}{l}{\textit{\textbf{4. Viabilidade de Implantação e Custo}}} \\
+        \addlinespace[2pt]
+        Autonomia / Custo & Rede AC / $\approx \text{R\$ } 25.000\text{--}32.000$ & $\ge 48\text{ h}$ ($12{,}22\to 11{,}88\,\text{V}$ aferição manual) / $\approx \text{R\$ } 1.200\text{--}1.600$ & Operação autônoma $\approx 20\times$ mais acessível \\
+        \bottomrule
+    \end{tabular}%
+    }
+    \vspace{1mm}
+    \parbox{\textwidth}{\footnotesize \textit{Nota:} A potência da estação GPU ($350\text{--}450\text{ W}$), a eficiência ($2{,}71\text{ FPS/W}$) e o fator de ganho ($62{,}6\times$) constituem estimativas nominais de TDP sob carga plena (a coleta NVML falhou com \texttt{version mismatch}). Na NPU Hailo-8L, potência ($2{,}83\text{--}3{,}80\text{ W}$ em rajadas; $2{,}11\text{--}3{,}50\text{ W}$ em estresse contínuo de $600\text{ s}$) e eficiência foram medidas via telemetria PMIC DA9091. A autonomia em campo ($\ge 48\text{ h}$) refere-se à aferição manual de tensão nos terminais da bateria $12\text{ V}$ (subsistema de aquisição).}
+\end{table*}

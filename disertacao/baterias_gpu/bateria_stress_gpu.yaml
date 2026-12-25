@@ -1,0 +1,40 @@
+# ==============================================================================
+# Bateria Oficial de Teste de Estresse de Lote e Throughput na GPU (RTX 5090)
+# Módulo: src/teste_stress_GPU/stress_benchmark_gpu.py
+# Objetivo: Medir a curva de Throughput (FPS) e Latência de Lote de 1 a 2048
+#           com salvaguarda de OOM (Out Of Memory) definindo FPS = -1.0.
+# ==============================================================================
+
+output_dir: "./disertacao/testes_gpu/stress_gpu/throughput"
+images_dir: "Datasets/em_treino/valid/images"
+frames_per_batch: 300
+device: "cuda:0"
+imgsz: 736
+
+# Faixa completa de avaliação de lotes em GPU (1 até 2048)
+batches: [1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 2048]
+
+modelos:
+  # ==============================================================================
+  # 1. RT-DETR-L Transformer Baseline (Upper Bound - 110.0 GFLOPs, 32.0M params)
+  # ==============================================================================
+  - nome: "rtdetr_l"
+    model_path: "Modelos/dataset_v19/rtdetr-l/treino_normal/2026-09-25-H04-M39/weights/best.pt"
+    batches: [1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 2048]
+    imgsz: 736
+
+  # ==============================================================================
+  # 2. YOLO26n Standard Multi-Scale (122 camadas, 5.2 GFLOPs, 2.38M params)
+  # ==============================================================================
+  - nome: "yolo26n_standard"
+    model_path: "Modelos/dataset_v20/yolo26n/treino_normal/2026-10-09-H02-M52/weights/best.pt"
+    batches: [1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 2048]
+    imgsz: 736
+
+  # ==============================================================================
+  # 3. YOLO26-Custom P3-Only Single-Scale (36 camadas, 1.9 GFLOPs, 109K params)
+  # ==============================================================================
+  - nome: "yolo26n_custom"
+    model_path: "Modelos/dataset_v20/yolo26n_custon_28082026/treino_normal/2026-10-09-H03-M04/weights/best.pt"
+    batches: [1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 2048]
+    imgsz: 736

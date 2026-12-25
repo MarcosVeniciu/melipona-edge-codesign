@@ -1,0 +1,54 @@
+% ==========================================================================
+% DATA AUDIT AND FORENSIC TRACEABILITY — SUBSECTION 5.7
+% Title: Table 5.10: Cross-Cutting Engineering Synthesis — Workstation vs. Edge
+% Primary Audited Sources:
+%   • testes_gpu/stress_gpu/throughput/resultado_throughput_gpu.csv
+%   • testes_raspberry/stress_npu/throughput/metricas_stress_yolo26n_custom_batch1_nivel_3.csv
+%   • testes_raspberry/stress_npu/throughput/metricas_stress_yolo26n_batch1_nivel_3.csv
+%   • testes_raspberry/stress_npu/termico_energia_custom/metricas_stress_yolo26n_custom_batch1_nivel_3.csv
+%   • testes_raspberry/stress_npu/termico_energia_standard/metricas_stress_yolo26n_batch1_nivel_3.csv
+%   • modelos_raspberry/yolo26n_custom_batch1_nivel_3.hef
+%   • modelos_raspberry/yolo26n_batch1_nivel_3.hef
+% 100% dynamically generated via Python scripts and comum.py module.
+% ==========================================================================
+% Requer no preâmbulo: \usepackage{array,booktabs}
+\begin{table*}[tbp]
+    \centering
+    \small
+    \caption[Cross-cutting synthesis between GPU Workstation and Edge NPU]{Cross-cutting engineering synthesis between the benchtop workstation (Workstation GPU) and the embedded edge node (NPU).}
+    \label{tab:comparativo_transversal_borda_gpu}
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{
+        >{\raggedright\arraybackslash}p{3.8cm} 
+        >{\raggedright\arraybackslash}p{4.7cm} 
+        >{\raggedright\arraybackslash}p{4.9cm} 
+        >{\raggedright\arraybackslash}p{4.2cm}
+    }
+        \toprule
+        \textbf{Dimension / Axis} & \multicolumn{1}{c}{\textbf{Workstation (RTX 5090 GPU)}} & \multicolumn{1}{c}{\textbf{Edge Node (Hailo-8L NPU)}} & \multicolumn{1}{c}{\textbf{Practical Impact / Comparison}} \\
+        \midrule
+        \multicolumn{4}{l}{\textit{\textbf{1. Hardware and Model Architecture}}} \\
+        \addlinespace[2pt]
+        Accelerator / Host & RTX 5090 (32\,GB) + Ryzen 9 7900X & Hailo-8L (13\,TOPS) + RPi 5 (BCM2712) & Low-dissipation embedded silicon \\
+        Precision / Topology & FP32 / YOLO26-Custom or RT-DETR-l & INT8 / YOLO26-Custom ($P_3$-Only, 1 Ctx) & Single-context compilation without DDR spill \\
+        \midrule
+        \multicolumn{4}{l}{\textit{\textbf{2. Inference Performance and Throughput}}} \\
+        \addlinespace[2pt]
+        Unit Throughput ($B=1$) & $579.9$\text{ FPS} ($1.72$\text{ ms}) & $206.6$\text{ FPS} ($4.84$\text{ ms}) & Both exceed native $120\text{ FPS}$ \\
+        Peak Batch Throughput & $1,216.9$\text{ FPS} ($B=8$) & $479.6$\text{ FPS} ($B=90$) & GPU 2.5$\times$ faster in batch mode \\
+        End-to-End Throughput (MOT) & $242.9$\text{ FPS} (GPU Pipeline) & $173.0$\text{ FPS} (NPU+CPU Pipeline) & Real-time operation ($> 120\text{ FPS}$) \\
+        \midrule
+        \multicolumn{4}{l}{\textit{\textbf{3. Energy Efficiency and Thermal Regime}}} \\
+        \addlinespace[2pt]
+        Power / Efficiency & $\approx 350\text{--}450\,\text{W}$ / $2.71\,\text{FPS/W}$ (TDP Est.) & $2.83\text{--}3.80\,\text{W}$ / $169.6\,\text{FPS/W}$ ($2.11\text{--}3.50\,\text{W}$ 600\,s) & $\approx 124\times$ lower power ($62.6\times$ eff.) \\
+        Density / Thermal & $\approx 2.7\,\text{frames/J}$ (TDP Est.) / $65\text{--}75\,^\circ\text{C}$ & $72.9\text{--}169.6\,\text{frames/J}$ / $39.9\text{--}41.9\,^\circ\text{C}$ ($53.0\,^\circ\text{C}$ 600\,s max) & Thermal margin $\ge 27.0\,^\circ\text{C}$ below limit \\
+        \midrule
+        \multicolumn{4}{l}{\textit{\textbf{4. Deployment Feasibility and Cost}}} \\
+        \addlinespace[2pt]
+        Autonomy / Cost & AC Grid / $\approx \text{BRL } 25,000\text{--}32,000$ & $\ge 48\text{ h}$ ($12.22\to 11.88\,\text{V}$ manual check) / $\approx \text{BRL } 1,200\text{--}1,600$ & Autonomous operation $\approx 20\times$ more affordable \\
+        \bottomrule
+    \end{tabular}%
+    }
+    \vspace{1mm}
+    \parbox{\textwidth}{\footnotesize \textit{Note:} GPU power ($350\text{--}450\text{ W}$), efficiency ($2.71\text{ FPS/W}$), and efficiency ratio ($62.6\times$) are nominal workstation TDP estimates under full load (NVML collection failed with \texttt{version mismatch}). On the Hailo-8L NPU, power ($2.83\text{--}3.80\text{ W}$ bursts; $2.11\text{--}3.50\text{ W}$ continuous $600\text{ s}$) and efficiency were measured via PMIC DA9091 telemetry. Field autonomy ($\ge 48\text{ h}$) reflects manual voltage measurement at the $12\text{ V}$ battery terminals (acquisition subsystem).}
+\end{table*}

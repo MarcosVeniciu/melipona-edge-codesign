@@ -1,0 +1,151 @@
+% ==========================================================================
+% ORIGINAL TIKZ SOURCE CODE — figura5_2_curvas_confianca_fp32_int8_1x2
+% This file contains the raw TikZ source code for manual edits or local compilation.
+% ==========================================================================
+% ==========================================================================
+% DATA AUDIT AND FORENSIC TRACEABILITY — SUBSECTION 5.2
+% Title: Figure 5.2: Confidence Curves and Signal-to-Noise Ratio on Hailo-8L NPU
+% Primary Audited Sources:
+%   • testes_gpu/yolo26n_custom/inferencia/batch_1/metricas_modelos_validacao.csv
+%   • testes_gpu/yolo26n_standard/inferencia/batch_1/metricas_modelos_validacao.csv
+%   • testes_gpu/execucao_suite_gpu.log
+%   • testes_raspberry/yolo26n_custom/inferencia/batch_1/metricas_modelos_validacao_hef.csv
+%   • testes_raspberry/yolo26n_standard/inferencia/batch_1/metricas_modelos_validacao_hef.csv
+%   • modelos_raspberry/yolo26n_custom_batch1_nivel_3.hef
+%   • modelos_raspberry/yolo26n_batch1_nivel_3.hef
+%   • modelos_raspberry/relatorio_cientifico_compilacao_hailo_dissertacao.md
+%   • testes_gpu/rtdetr_l/auditoria/dezembro_120fps/relatorio_auditoria_*.md
+%   • testes_gpu/rtdetr_l/auditoria/dezembro_120fps/recall_por_confianca.csv
+%   • testes_gpu/yolo26n_standard/auditoria/dezembro_120fps/relatorio_auditoria_*.md
+%   • testes_gpu/yolo26n_standard/auditoria/dezembro_120fps/recall_por_confianca.csv
+%   • testes_raspberry/yolo26n_standard/auditoria/dezembro_120fps/relatorio_auditoria_*.md
+%   • testes_raspberry/yolo26n_standard/auditoria/dezembro_120fps/recall_por_confianca.csv
+%   • testes_gpu/yolo26n_custom/auditoria/dezembro_120fps/relatorio_auditoria_*.md
+%   • testes_gpu/yolo26n_custom/auditoria/dezembro_120fps/recall_por_confianca.csv
+%   • testes_raspberry/yolo26n_custom/auditoria/dezembro_120fps/relatorio_auditoria_*.md
+%   • testes_raspberry/yolo26n_custom/auditoria/dezembro_120fps/recall_por_confianca.csv
+% 100% dynamically generated via Python scripts and comum.py module.
+% ==========================================================================
+% Requer: \usetikzlibrary{arrows.meta,patterns}
+\begin{figure*}[htbp]
+    \centering
+    \resizebox{\textwidth}{!}{%
+    \begin{tikzpicture}[
+        x=0.92cm, y=0.92cm,
+        >=Stealth,
+        every node/.style={font=\small}
+    ]
+
+        % ==================================================================
+        % PAINEL (a): Curvas de Recall e Precisão vs. Limiar de Confiança
+        % Origem: recall_por_confianca.csv (NPU Hailo-8L INT8)
+        \begin{scope}[shift={(0,0)}]
+            % Título mais conciso e elevado
+            \node[font=\normalsize\bfseries, text=black!90] at (3.0, 5.50) {(a) Threshold Resilience ($\tau$)};
+
+            % Grade (Escala de 0.0 a 1.0)
+            \draw[step=1cm, gray!20, very thin] (0, 0) grid (6.0, 4.5);
+            \foreach \y/\lbl in {0/0\%, 1.125/25\%, 2.25/50\%, 3.375/75\%, 4.5/100\%} {
+                \draw[gray!35, thin] (0, \y) -- (6.0, \y);
+                \node[left, font=\footnotesize, text=gray!85] at (-0.08, \y) {\lbl};
+            }
+            \foreach \x/\val in {0/0.0, 1.2/0.2, 2.4/0.4, 3.6/0.6, 4.8/0.8, 6.0/1.0} {
+                \draw[gray!35, thin] (\x, 0) -- (\x, 4.5);
+                \node[below, font=\footnotesize, text=gray!85] at (\x, -0.08) {\val};
+            }
+
+            % Eixos
+            \draw[->, thick, color=black!80] (0, 0) -- (6.3, 0);
+            \node[below=16pt, font=\small\bfseries, text=black!90] at (3.0, 0) {Confidence Threshold ($\tau$)};
+            \draw[->, thick, color=black!80] (0, 0) -- (0, 4.8) node[above, font=\small\bfseries] {Rate [\%]};
+
+            % Faixa Operacional do Tracker (0.15 a 0.35)
+            \draw[fill=blue!8, draw=blue!30, dashed] (0.90, 0) rectangle (2.10, 4.5);
+
+            % Curvas YOLO26-Custom NPU INT8
+            \draw[thick, color=teal!85!black] (0.00, 4.49) -- (0.06, 4.49) -- (0.12, 4.49) -- (0.18, 4.49) -- (0.24, 4.49) -- (0.30, 4.49) -- (0.36, 4.49) -- (0.42, 4.49) -- (0.48, 4.49) -- (0.54, 4.49) -- (0.60, 4.49) -- (0.66, 4.49) -- (0.72, 4.49) -- (0.78, 4.49) -- (0.84, 4.49) -- (0.90, 4.49) -- (0.96, 4.49) -- (1.02, 4.49) -- (1.08, 4.48) -- (1.14, 4.48) -- (1.20, 4.48) -- (1.26, 4.48) -- (1.32, 4.48) -- (1.38, 4.48) -- (1.44, 4.48) -- (1.50, 4.48) -- (1.56, 4.48) -- (1.62, 4.48) -- (1.68, 4.48) -- (1.74, 4.48) -- (1.80, 4.48) -- (1.86, 4.48) -- (1.92, 4.47) -- (1.98, 4.47) -- (2.04, 4.47) -- (2.10, 4.47) -- (2.16, 4.47) -- (2.22, 4.47) -- (2.28, 4.47) -- (2.34, 4.47) -- (2.40, 4.47) -- (2.46, 4.45) -- (2.52, 4.45) -- (2.58, 4.45) -- (2.64, 4.45) -- (2.70, 4.45) -- (2.76, 4.45) -- (2.82, 4.45) -- (2.88, 4.45) -- (2.94, 4.45) -- (3.00, 4.45) -- (3.06, 4.41) -- (3.12, 4.41) -- (3.18, 4.41) -- (3.24, 4.41) -- (3.30, 4.41) -- (3.36, 4.41) -- (3.42, 4.41) -- (3.48, 4.41) -- (3.54, 4.41) -- (3.60, 4.32) -- (3.66, 4.32) -- (3.72, 4.32) -- (3.78, 4.32) -- (3.84, 4.32) -- (3.90, 4.32) -- (3.96, 4.32) -- (4.02, 4.32) -- (4.08, 4.32) -- (4.14, 4.16) -- (4.20, 4.16) -- (4.26, 4.16) -- (4.32, 4.16) -- (4.38, 4.16) -- (4.44, 4.16) -- (4.50, 4.16) -- (4.56, 3.50) -- (4.62, 3.50) -- (4.68, 3.50) -- (4.74, 3.50) -- (4.80, 3.50) -- (4.86, 3.50) -- (4.92, 3.50) -- (4.98, 1.49) -- (5.04, 1.49) -- (5.10, 1.49) -- (5.16, 1.49) -- (5.22, 1.49) -- (5.28, 0.03) -- (5.34, 0.03) -- (5.40, 0.03) -- (5.46, 0.00) -- (5.52, 0.00) -- (5.58, 0.00) -- (5.64, 0.00) -- (5.70, 0.00) -- (5.76, 0.00) -- (5.82, 0.00) -- (5.88, 0.00) -- (5.94, 0.00) -- (6.00, 0.00);
+            \draw[thick, dashed, color=teal!85!black] (0.00, 4.24) -- (0.06, 4.24) -- (0.12, 4.28) -- (0.18, 4.30) -- (0.24, 4.32) -- (0.30, 4.33) -- (0.36, 4.33) -- (0.42, 4.34) -- (0.48, 4.34) -- (0.54, 4.34) -- (0.60, 4.35) -- (0.66, 4.35) -- (0.72, 4.35) -- (0.78, 4.36) -- (0.84, 4.36) -- (0.90, 4.36) -- (0.96, 4.36) -- (1.02, 4.36) -- (1.08, 4.37) -- (1.14, 4.37) -- (1.20, 4.37) -- (1.26, 4.37) -- (1.32, 4.37) -- (1.38, 4.37) -- (1.44, 4.37) -- (1.50, 4.39) -- (1.56, 4.39) -- (1.62, 4.39) -- (1.68, 4.39) -- (1.74, 4.39) -- (1.80, 4.39) -- (1.86, 4.39) -- (1.92, 4.40) -- (1.98, 4.40) -- (2.04, 4.40) -- (2.10, 4.40) -- (2.16, 4.40) -- (2.22, 4.40) -- (2.28, 4.40) -- (2.34, 4.40) -- (2.40, 4.40) -- (2.46, 4.42) -- (2.52, 4.42) -- (2.58, 4.42) -- (2.64, 4.42) -- (2.70, 4.42) -- (2.76, 4.42) -- (2.82, 4.42) -- (2.88, 4.42) -- (2.94, 4.42) -- (3.00, 4.42) -- (3.06, 4.43) -- (3.12, 4.43) -- (3.18, 4.43) -- (3.24, 4.43) -- (3.30, 4.43) -- (3.36, 4.43) -- (3.42, 4.43) -- (3.48, 4.43) -- (3.54, 4.43) -- (3.60, 4.45) -- (3.66, 4.45) -- (3.72, 4.45) -- (3.78, 4.45) -- (3.84, 4.45) -- (3.90, 4.45) -- (3.96, 4.45) -- (4.02, 4.45) -- (4.08, 4.45) -- (4.14, 4.47) -- (4.20, 4.47) -- (4.26, 4.47) -- (4.32, 4.47) -- (4.38, 4.47) -- (4.44, 4.47) -- (4.50, 4.47) -- (4.56, 4.50) -- (4.62, 4.50) -- (4.68, 4.50) -- (4.74, 4.50) -- (4.80, 4.50) -- (4.86, 4.50) -- (4.92, 4.50) -- (4.98, 4.50) -- (5.04, 4.50) -- (5.10, 4.50) -- (5.16, 4.50) -- (5.22, 4.50) -- (5.28, 4.50) -- (5.34, 4.50) -- (5.40, 4.50) -- (5.46, 0.00) -- (5.52, 0.00) -- (5.58, 0.00) -- (5.64, 0.00) -- (5.70, 0.00) -- (5.76, 0.00) -- (5.82, 0.00) -- (5.88, 0.00) -- (5.94, 0.00) -- (6.00, 0.00);
+            % Curvas YOLO26n Standard NPU INT8
+            \draw[thick, color=purple!80!black] (0.00, 4.49) -- (0.06, 4.49) -- (0.12, 4.49) -- (0.18, 4.49) -- (0.24, 4.48) -- (0.30, 4.48) -- (0.36, 4.48) -- (0.42, 4.48) -- (0.48, 4.48) -- (0.54, 4.48) -- (0.60, 4.48) -- (0.66, 4.48) -- (0.72, 4.48) -- (0.78, 4.48) -- (0.84, 4.48) -- (0.90, 4.48) -- (0.96, 4.48) -- (1.02, 4.48) -- (1.08, 4.48) -- (1.14, 4.48) -- (1.20, 4.48) -- (1.26, 4.48) -- (1.32, 4.48) -- (1.38, 4.48) -- (1.44, 4.48) -- (1.50, 4.48) -- (1.56, 4.42) -- (1.62, 4.42) -- (1.68, 4.42) -- (1.74, 4.42) -- (1.80, 4.42) -- (1.86, 4.42) -- (1.92, 4.42) -- (1.98, 4.42) -- (2.04, 4.42) -- (2.10, 4.42) -- (2.16, 4.42) -- (2.22, 4.42) -- (2.28, 4.42) -- (2.34, 4.42) -- (2.40, 4.42) -- (2.46, 4.42) -- (2.52, 4.42) -- (2.58, 4.42) -- (2.64, 4.42) -- (2.70, 4.42) -- (2.76, 4.42) -- (2.82, 4.42) -- (2.88, 4.42) -- (2.94, 4.42) -- (3.00, 4.42) -- (3.06, 4.29) -- (3.12, 4.29) -- (3.18, 4.29) -- (3.24, 4.29) -- (3.30, 4.29) -- (3.36, 4.29) -- (3.42, 4.29) -- (3.48, 4.29) -- (3.54, 4.29) -- (3.60, 4.29) -- (3.66, 4.29) -- (3.72, 4.29) -- (3.78, 4.29) -- (3.84, 4.29) -- (3.90, 4.29) -- (3.96, 4.29) -- (4.02, 4.29) -- (4.08, 4.29) -- (4.14, 4.29) -- (4.20, 4.29) -- (4.26, 4.29) -- (4.32, 4.29) -- (4.38, 4.29) -- (4.44, 3.30) -- (4.50, 3.30) -- (4.56, 3.30) -- (4.62, 3.30) -- (4.68, 3.30) -- (4.74, 3.30) -- (4.80, 3.30) -- (4.86, 3.30) -- (4.92, 3.30) -- (4.98, 3.30) -- (5.04, 3.30) -- (5.10, 3.30) -- (5.16, 3.30) -- (5.22, 3.30) -- (5.28, 3.30) -- (5.34, 0.00) -- (5.40, 0.00) -- (5.46, 0.00) -- (5.52, 0.00) -- (5.58, 0.00) -- (5.64, 0.00) -- (5.70, 0.00) -- (5.76, 0.00) -- (5.82, 0.00) -- (5.88, 0.00) -- (5.94, 0.00) -- (6.00, 0.00);
+            \draw[thick, dashed, color=purple!80!black] (0.00, 4.12) -- (0.06, 4.12) -- (0.12, 4.12) -- (0.18, 4.23) -- (0.24, 4.31) -- (0.30, 4.31) -- (0.36, 4.31) -- (0.42, 4.31) -- (0.48, 4.31) -- (0.54, 4.31) -- (0.60, 4.31) -- (0.66, 4.34) -- (0.72, 4.34) -- (0.78, 4.34) -- (0.84, 4.34) -- (0.90, 4.34) -- (0.96, 4.34) -- (1.02, 4.34) -- (1.08, 4.34) -- (1.14, 4.34) -- (1.20, 4.34) -- (1.26, 4.34) -- (1.32, 4.34) -- (1.38, 4.34) -- (1.44, 4.34) -- (1.50, 4.34) -- (1.56, 4.40) -- (1.62, 4.40) -- (1.68, 4.40) -- (1.74, 4.40) -- (1.80, 4.40) -- (1.86, 4.40) -- (1.92, 4.40) -- (1.98, 4.40) -- (2.04, 4.40) -- (2.10, 4.40) -- (2.16, 4.40) -- (2.22, 4.40) -- (2.28, 4.40) -- (2.34, 4.40) -- (2.40, 4.40) -- (2.46, 4.40) -- (2.52, 4.40) -- (2.58, 4.40) -- (2.64, 4.40) -- (2.70, 4.40) -- (2.76, 4.40) -- (2.82, 4.40) -- (2.88, 4.40) -- (2.94, 4.40) -- (3.00, 4.40) -- (3.06, 4.47) -- (3.12, 4.47) -- (3.18, 4.47) -- (3.24, 4.47) -- (3.30, 4.47) -- (3.36, 4.47) -- (3.42, 4.47) -- (3.48, 4.47) -- (3.54, 4.47) -- (3.60, 4.47) -- (3.66, 4.47) -- (3.72, 4.47) -- (3.78, 4.47) -- (3.84, 4.47) -- (3.90, 4.47) -- (3.96, 4.47) -- (4.02, 4.47) -- (4.08, 4.47) -- (4.14, 4.47) -- (4.20, 4.47) -- (4.26, 4.47) -- (4.32, 4.47) -- (4.38, 4.47) -- (4.44, 4.50) -- (4.50, 4.50) -- (4.56, 4.50) -- (4.62, 4.50) -- (4.68, 4.50) -- (4.74, 4.50) -- (4.80, 4.50) -- (4.86, 4.50) -- (4.92, 4.50) -- (4.98, 4.50) -- (5.04, 4.50) -- (5.10, 4.50) -- (5.16, 4.50) -- (5.22, 4.50) -- (5.28, 4.50) -- (5.34, 0.00) -- (5.40, 0.00) -- (5.46, 0.00) -- (5.52, 0.00) -- (5.58, 0.00) -- (5.64, 0.00) -- (5.70, 0.00) -- (5.76, 0.00) -- (5.82, 0.00) -- (5.88, 0.00) -- (5.94, 0.00) -- (6.00, 0.00);
+
+            % Legenda Painel (a) compacta (sem repetição de INT8)
+            \draw[fill=white, draw=gray!40, rounded corners=2pt] (0.12, 0.12) rectangle (4.05, 1.80);
+            \draw[thick, color=teal!85!black] (0.30, 1.48) -- (0.80, 1.48);
+            \node[right, font=\scriptsize] at (0.85, 1.48) {Recall (Custom)};
+            \draw[thick, dashed, color=teal!85!black] (0.30, 1.13) -- (0.80, 1.13);
+            \node[right, font=\scriptsize] at (0.85, 1.13) {Precision (Custom)};
+            \draw[thick, color=purple!80!black] (0.30, 0.78) -- (0.80, 0.78);
+            \node[right, font=\scriptsize] at (0.85, 0.78) {Recall (Standard)};
+            \draw[thick, dashed, color=purple!80!black] (0.30, 0.43) -- (0.80, 0.43);
+            \node[right, font=\scriptsize] at (0.85, 0.43) {Precision (Standard)};
+            % Rótulo centralizado em 2 linhas acima da legenda e abaixo das curvas, sem cortes
+            \node[text=blue!70!black, font=\scriptsize\bfseries, fill=blue!8, inner sep=1.5pt, align=center, rotate=90] at (1.50, 3.08) {ByteTrack\\[-1pt]Window};
+        \end{scope}
+
+        % ==================================================================
+        % PAINEL (b): Razão Sinal-Ruído (Confiança TP vs FP e IoU Médio)
+        % ==================================================================
+        \begin{scope}[shift={(8.4, 0)}]
+            % Título mais conciso e elevado
+            \node[font=\normalsize\bfseries, text=black!90] at (3.0, 5.50) {(b) Signal-to-Noise and Fidelity (IoU)};
+
+            % Grade
+            \draw[step=1cm, gray!20, very thin] (0, 0) grid (6.0, 4.5);
+            \foreach \y/\lbl in {0/0.00, 1.125/0.25, 2.25/0.50, 3.375/0.75, 4.5/1.00} {
+                \draw[gray!35, thin] (0, \y) -- (6.0, \y);
+                \node[left, font=\footnotesize, text=gray!85] at (-0.08, \y) {\lbl};
+            }
+
+            % Eixos
+            \draw[->, thick, color=black!80] (0, 0) -- (6.3, 0);
+            % Deslocado para below=34pt para evitar colisão com labels inclinados
+            \node[below=34pt, font=\small\bfseries, text=black!90] at (3.0, 0) {Model and Platform};
+            \draw[->, thick, color=black!80] (0, 0) -- (0, 4.8) node[above, font=\small\bfseries] {Score};
+
+            % Barras e Pontos
+            % RT-DETR-l
+            \draw[fill=blue!60!cyan, draw=blue!80!black] (0.38, 0) rectangle (0.56, 3.61);
+            \draw[fill=red!50!orange, draw=red!70!black, pattern=north east lines, pattern color=white] (0.64, 0) rectangle (0.82, 0.09);
+            \draw[fill=teal!20, draw=teal!80!black, thick] (0.60, 3.10) circle (2.5pt);
+            \node[below, font=\scriptsize\bfseries, rotate=30, anchor=north east] at (0.70, -0.05) {RT-DETR-l};
+
+            % Std. GPU
+            \draw[fill=blue!60!cyan, draw=blue!80!black] (1.58, 0) rectangle (1.76, 3.47);
+            \draw[fill=red!50!orange, draw=red!70!black, pattern=north east lines, pattern color=white] (1.84, 0) rectangle (2.02, 0.69);
+            \draw[fill=teal!20, draw=teal!80!black, thick] (1.80, 3.11) circle (2.5pt);
+            \node[below, font=\scriptsize\bfseries, rotate=30, anchor=north east] at (1.90, -0.05) {Std. GPU};
+
+            % Std. NPU
+            \draw[fill=blue!60!cyan, draw=blue!80!black] (2.78, 0) rectangle (2.96, 3.74);
+            \draw[fill=red!50!orange, draw=red!70!black, pattern=north east lines, pattern color=white] (3.04, 0) rectangle (3.22, 0.89);
+            \draw[fill=teal!20, draw=teal!80!black, thick] (3.00, 2.92) circle (2.5pt);
+            \node[below, font=\scriptsize\bfseries, rotate=30, anchor=north east] at (3.10, -0.05) {Std. NPU};
+
+            % Cust. GPU
+            \draw[fill=blue!60!cyan, draw=blue!80!black] (3.98, 0) rectangle (4.16, 3.65);
+            \draw[fill=red!50!orange, draw=red!70!black, pattern=north east lines, pattern color=white] (4.24, 0) rectangle (4.42, 1.15);
+            \draw[fill=teal!20, draw=teal!80!black, thick] (4.20, 3.09) circle (2.5pt);
+            \node[below, font=\scriptsize\bfseries, rotate=30, anchor=north east] at (4.30, -0.05) {Cust. GPU};
+
+            % Cust. NPU
+            \draw[fill=blue!60!cyan, draw=blue!80!black] (5.18, 0) rectangle (5.36, 3.66);
+            \draw[fill=red!50!orange, draw=red!70!black, pattern=north east lines, pattern color=white] (5.44, 0) rectangle (5.62, 1.28);
+            \draw[fill=teal!20, draw=teal!80!black, thick] (5.40, 3.08) circle (2.5pt);
+            \node[below, font=\scriptsize\bfseries, rotate=30, anchor=north east] at (5.50, -0.05) {Cust. NPU};
+
+            % Legenda Painel (b) deslocada para a direita (0.80 a 6.05) para desobstruir o rótulo do eixo Y
+            \draw[fill=white, draw=gray!40, rounded corners=2pt] (0.80, 4.66) rectangle (6.05, 5.14);
+            \draw[fill=blue!60!cyan, draw=blue!80!black] (0.95, 4.78) rectangle (1.23, 5.00);
+            \node[right, font=\scriptsize] at (1.26, 4.89) {$\overline{\text{Conf}}_{\text{TP}}$};
+            \draw[fill=red!50!orange, draw=red!70!black, pattern=north east lines, pattern color=white] (2.68, 4.78) rectangle (2.96, 5.00);
+            \node[right, font=\scriptsize] at (2.99, 4.89) {$\overline{\text{Conf}}_{\text{FP}}$};
+            \draw[fill=teal!20, draw=teal!80!black, thick] (4.48, 4.89) circle (2.5pt);
+            \node[right, font=\scriptsize] at (4.65, 4.89) {$\overline{\text{IoU}}_{\text{TP}}$};
+        \end{scope}
+
+    \end{tikzpicture}%
+    }
+    \caption[Quantization diagnostics on the Hailo-8L NPU]{Quantization diagnostics on the Hailo-8L NPU: (a) Precision and Recall curves under varying confidence threshold $\tau$; (b) score separation ($\overline{\text{Conf}}_{\text{TP}}$ vs. $\overline{\text{Conf}}_{\text{FP}}$) and spatial overlap ($\overline{\text{IoU}}_{\text{TP}}$).}
+    \label{fig:curvas_confianca_fp32_int8_1x2}
+\end{figure*}

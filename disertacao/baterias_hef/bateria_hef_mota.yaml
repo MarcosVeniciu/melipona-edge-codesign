@@ -1,0 +1,353 @@
+# ==============================================================================
+# Bateria de Avaliação MOTA e Rastreamento (.hef) na Raspberry Pi 5 (Hailo NPU)
+# Módulo: src/mota_eval
+# Vídeos de Teste: Dezembro (30, 40, 50, 60, 100, 120 FPS) e Março (30, 40, 50, 60, 100, 120 FPS)
+# Tracker: ByteTrack com track_buffer normalizado para 1 segundo (tracker_config/)
+# Métricas: MOTA, IDF1, HOTA, Detecção (P, R, F1, AP50), Fluxo (In/Out/Static)
+# ==============================================================================
+
+output_dir: "./disertacao/testes_raspberry"
+diretorio_exato: true
+device: "hailo"
+save_video: true
+
+# Modo de Entrada Direta (Sem SAHI - 1 inferência por frame sobre a região de interesse)
+slice_height: 720
+slice_width: 720
+overlap_height_ratio: 0.0
+overlap_width_ratio: 0.0
+
+# Filtragem de Borda por Truncamento de Área no Ground Truth
+# Descarta anotações de abelhas onde >= 80% do corpo foi cortado pelo enquadramento ROI (preserva visibilidade >= 20%)
+max_truncation: 0.80
+
+testes:
+  # ==============================================================================
+  # 1. YOLO26n Standard Multi-Scale (5.2 GFLOPs, 2.38M params) - Dezembro (Sensibilidade FPS)
+  # Tracker: ByteTrack Otimizado com track_buffer de 1 segundo por taxa de FPS
+  # Filtragem Estática: Método de Dispersão Espacial (RMS Radius >= 15.0 px)
+  # ==============================================================================
+  - nome: "yolo26n_standard/mota_eval/dezembro_30fps"
+    model_path: "disertacao/modelos_raspberry/yolo26n_batch1_nivel_3.hef"
+    tracker_config: "disertacao/baterias_hef/tracker_config/bytetrack_30fps.yaml"
+    test_dir: "mota_videos/dezembro/test/30FPS"
+    batch: 1
+    save_video: true
+    roi: "200,0"                      # Recorte 720x720 centrado na entrada da colmeia
+    area_entrada: "413,413,551,551"  # Orifício de entrada no vídeo 1280x720
+    min_deslocamento: 30.0            # Deslocamento mínimo para classificação de fluxo
+    metodo_estatico: "dispersao"      # Filtragem estática por raio RMS de dispersão
+    min_raio_dispersao: 15.0
+    comparar_metodos: true            # Gera comparativo entre Euclidiano, Odometria e Dispersão
+
+  - nome: "yolo26n_standard/mota_eval/dezembro_40fps"
+    model_path: "disertacao/modelos_raspberry/yolo26n_batch1_nivel_3.hef"
+    tracker_config: "disertacao/baterias_hef/tracker_config/bytetrack_40fps.yaml"
+    test_dir: "mota_videos/dezembro/test/40FPS"
+    batch: 1
+    save_video: true
+    roi: "200,0"
+    area_entrada: "413,413,551,551"
+    min_deslocamento: 30.0
+    metodo_estatico: "dispersao"
+    min_raio_dispersao: 15.0
+    comparar_metodos: true
+
+  - nome: "yolo26n_standard/mota_eval/dezembro_50fps"
+    model_path: "disertacao/modelos_raspberry/yolo26n_batch1_nivel_3.hef"
+    tracker_config: "disertacao/baterias_hef/tracker_config/bytetrack_50fps.yaml"
+    test_dir: "mota_videos/dezembro/test/50FPS"
+    batch: 1
+    save_video: true
+    roi: "200,0"
+    area_entrada: "413,413,551,551"
+    min_deslocamento: 30.0
+    metodo_estatico: "dispersao"
+    min_raio_dispersao: 15.0
+    comparar_metodos: true
+
+  - nome: "yolo26n_standard/mota_eval/dezembro_60fps"
+    model_path: "disertacao/modelos_raspberry/yolo26n_batch1_nivel_3.hef"
+    tracker_config: "disertacao/baterias_hef/tracker_config/bytetrack_60fps.yaml"
+    test_dir: "mota_videos/dezembro/test/60FPS"
+    batch: 1
+    save_video: true
+    roi: "200,0"
+    area_entrada: "413,413,551,551"
+    min_deslocamento: 30.0
+    metodo_estatico: "dispersao"
+    min_raio_dispersao: 15.0
+    comparar_metodos: true
+
+  - nome: "yolo26n_standard/mota_eval/dezembro_100fps"
+    model_path: "disertacao/modelos_raspberry/yolo26n_batch1_nivel_3.hef"
+    tracker_config: "disertacao/baterias_hef/tracker_config/bytetrack_100fps.yaml"
+    test_dir: "mota_videos/dezembro/test/100FPS"
+    batch: 1
+    save_video: true
+    roi: "200,0"
+    area_entrada: "413,413,551,551"
+    min_deslocamento: 30.0
+    metodo_estatico: "dispersao"
+    min_raio_dispersao: 15.0
+    comparar_metodos: true
+
+  - nome: "yolo26n_standard/mota_eval/dezembro_120fps"
+    model_path: "disertacao/modelos_raspberry/yolo26n_batch1_nivel_3.hef"
+    tracker_config: "disertacao/baterias_hef/tracker_config/bytetrack_120fps.yaml"
+    test_dir: "mota_videos/dezembro/test/120FPS"
+    batch: 1
+    save_video: true
+    roi: "200,0"
+    area_entrada: "413,413,551,551"
+    min_deslocamento: 30.0
+    metodo_estatico: "dispersao"
+    min_raio_dispersao: 15.0
+    comparar_metodos: true
+
+  # ==============================================================================
+  # 2. YOLO26-Custom P3-Only Single-Scale (1.9 GFLOPs, 109K params) - Dezembro (Sensibilidade FPS)
+  # Tracker: ByteTrack Otimizado com track_buffer de 1 segundo por taxa de FPS
+  # Filtragem Estática: Método de Dispersão Espacial (RMS Radius >= 15.0 px)
+  # ==============================================================================
+  - nome: "yolo26n_custom/mota_eval/dezembro_30fps"
+    model_path: "disertacao/modelos_raspberry/yolo26n_custom_batch1_nivel_3.hef"
+    tracker_config: "disertacao/baterias_hef/tracker_config/bytetrack_30fps.yaml"
+    test_dir: "mota_videos/dezembro/test/30FPS"
+    batch: 1
+    save_video: true
+    roi: "200,0"
+    area_entrada: "413,413,551,551"
+    min_deslocamento: 30.0
+    metodo_estatico: "dispersao"
+    min_raio_dispersao: 15.0
+    comparar_metodos: true
+
+  - nome: "yolo26n_custom/mota_eval/dezembro_40fps"
+    model_path: "disertacao/modelos_raspberry/yolo26n_custom_batch1_nivel_3.hef"
+    tracker_config: "disertacao/baterias_hef/tracker_config/bytetrack_40fps.yaml"
+    test_dir: "mota_videos/dezembro/test/40FPS"
+    batch: 1
+    save_video: true
+    roi: "200,0"
+    area_entrada: "413,413,551,551"
+    min_deslocamento: 30.0
+    metodo_estatico: "dispersao"
+    min_raio_dispersao: 15.0
+    comparar_metodos: true
+
+  - nome: "yolo26n_custom/mota_eval/dezembro_50fps"
+    model_path: "disertacao/modelos_raspberry/yolo26n_custom_batch1_nivel_3.hef"
+    tracker_config: "disertacao/baterias_hef/tracker_config/bytetrack_50fps.yaml"
+    test_dir: "mota_videos/dezembro/test/50FPS"
+    batch: 1
+    save_video: true
+    roi: "200,0"
+    area_entrada: "413,413,551,551"
+    min_deslocamento: 30.0
+    metodo_estatico: "dispersao"
+    min_raio_dispersao: 15.0
+    comparar_metodos: true
+
+  - nome: "yolo26n_custom/mota_eval/dezembro_60fps"
+    model_path: "disertacao/modelos_raspberry/yolo26n_custom_batch1_nivel_3.hef"
+    tracker_config: "disertacao/baterias_hef/tracker_config/bytetrack_60fps.yaml"
+    test_dir: "mota_videos/dezembro/test/60FPS"
+    batch: 1
+    save_video: true
+    roi: "200,0"
+    area_entrada: "413,413,551,551"
+    min_deslocamento: 30.0
+    metodo_estatico: "dispersao"
+    min_raio_dispersao: 15.0
+    comparar_metodos: true
+
+  - nome: "yolo26n_custom/mota_eval/dezembro_100fps"
+    model_path: "disertacao/modelos_raspberry/yolo26n_custom_batch1_nivel_3.hef"
+    tracker_config: "disertacao/baterias_hef/tracker_config/bytetrack_100fps.yaml"
+    test_dir: "mota_videos/dezembro/test/100FPS"
+    batch: 1
+    save_video: true
+    roi: "200,0"
+    area_entrada: "413,413,551,551"
+    min_deslocamento: 30.0
+    metodo_estatico: "dispersao"
+    min_raio_dispersao: 15.0
+    comparar_metodos: true
+
+  - nome: "yolo26n_custom/mota_eval/dezembro_120fps"
+    model_path: "disertacao/modelos_raspberry/yolo26n_custom_batch1_nivel_3.hef"
+    tracker_config: "disertacao/baterias_hef/tracker_config/bytetrack_120fps.yaml"
+    test_dir: "mota_videos/dezembro/test/120FPS"
+    batch: 1
+    save_video: true
+    roi: "200,0"
+    area_entrada: "413,413,551,551"
+    min_deslocamento: 30.0
+    metodo_estatico: "dispersao"
+    min_raio_dispersao: 15.0
+    comparar_metodos: true
+
+  # ==============================================================================
+  # 3. YOLO26n Standard Multi-Scale (5.2 GFLOPs) - Março (Benchmark Multi-Cenas & FPS)
+  # Tracker: ByteTrack Otimizado com track_buffer de 1 segundo por taxa de FPS
+  # ==============================================================================
+  - nome: "yolo26n_standard/mota_eval/marco_30fps"
+    model_path: "disertacao/modelos_raspberry/yolo26n_batch1_nivel_3.hef"
+    tracker_config: "disertacao/baterias_hef/tracker_config/bytetrack_30fps.yaml"
+    test_dir: "mota_videos/marco/test/30FPS"
+    batch: 1
+    save_video: true
+    roi: "200,0"                      # Recorte 720x720 centrado na colmeia
+    area_entrada: "230,309,368,376"  # Orifício de entrada de Março no vídeo 1280x720
+    min_deslocamento: 30.0
+    metodo_estatico: "dispersao"
+    min_raio_dispersao: 15.0
+    comparar_metodos: true
+
+  - nome: "yolo26n_standard/mota_eval/marco_40fps"
+    model_path: "disertacao/modelos_raspberry/yolo26n_batch1_nivel_3.hef"
+    tracker_config: "disertacao/baterias_hef/tracker_config/bytetrack_40fps.yaml"
+    test_dir: "mota_videos/marco/test/40FPS"
+    batch: 1
+    save_video: true
+    roi: "200,0"                      # Recorte 720x720 centrado na colmeia
+    area_entrada: "230,309,368,376"  # Orifício de entrada de Março no vídeo 1280x720
+    min_deslocamento: 30.0
+    metodo_estatico: "dispersao"
+    min_raio_dispersao: 15.0
+    comparar_metodos: true
+
+  - nome: "yolo26n_standard/mota_eval/marco_50fps"
+    model_path: "disertacao/modelos_raspberry/yolo26n_batch1_nivel_3.hef"
+    tracker_config: "disertacao/baterias_hef/tracker_config/bytetrack_50fps.yaml"
+    test_dir: "mota_videos/marco/test/50FPS"
+    batch: 1
+    save_video: true
+    roi: "200,0"                      # Recorte 720x720 centrado na colmeia
+    area_entrada: "230,309,368,376"  # Orifício de entrada de Março no vídeo 1280x720
+    min_deslocamento: 30.0
+    metodo_estatico: "dispersao"
+    min_raio_dispersao: 15.0
+    comparar_metodos: true
+
+  - nome: "yolo26n_standard/mota_eval/marco_60fps"
+    model_path: "disertacao/modelos_raspberry/yolo26n_batch1_nivel_3.hef"
+    tracker_config: "disertacao/baterias_hef/tracker_config/bytetrack_60fps.yaml"
+    test_dir: "mota_videos/marco/test/60FPS"
+    batch: 1
+    save_video: true
+    roi: "200,0"                      # Recorte 720x720 centrado na colmeia
+    area_entrada: "230,309,368,376"  # Orifício de entrada de Março no vídeo 1280x720
+    min_deslocamento: 30.0
+    metodo_estatico: "dispersao"
+    min_raio_dispersao: 15.0
+    comparar_metodos: true
+
+  - nome: "yolo26n_standard/mota_eval/marco_100fps"
+    model_path: "disertacao/modelos_raspberry/yolo26n_batch1_nivel_3.hef"
+    tracker_config: "disertacao/baterias_hef/tracker_config/bytetrack_100fps.yaml"
+    test_dir: "mota_videos/marco/test/100FPS"
+    batch: 1
+    save_video: true
+    roi: "200,0"                      # Recorte 720x720 centrado na colmeia
+    area_entrada: "230,309,368,376"  # Orifício de entrada de Março no vídeo 1280x720
+    min_deslocamento: 30.0
+    metodo_estatico: "dispersao"
+    min_raio_dispersao: 15.0
+    comparar_metodos: true
+
+  - nome: "yolo26n_standard/mota_eval/marco_120fps"
+    model_path: "disertacao/modelos_raspberry/yolo26n_batch1_nivel_3.hef"
+    tracker_config: "disertacao/baterias_hef/tracker_config/bytetrack_120fps.yaml"
+    test_dir: "mota_videos/marco/test/120FPS"
+    batch: 1
+    save_video: true
+    roi: "200,0"                      # Recorte 720x720 centrado na colmeia
+    area_entrada: "230,309,368,376"  # Orifício de entrada de Março no vídeo 1280x720
+    min_deslocamento: 30.0
+    metodo_estatico: "dispersao"
+    min_raio_dispersao: 15.0
+    comparar_metodos: true
+
+  # ==============================================================================
+  # 4. YOLO26-Custom P3-Only Single-Scale (1.9 GFLOPs) - Março (Benchmark Multi-Cenas & FPS)
+  # Tracker: ByteTrack Otimizado com track_buffer de 1 segundo por taxa de FPS
+  # ==============================================================================
+  - nome: "yolo26n_custom/mota_eval/marco_30fps"
+    model_path: "disertacao/modelos_raspberry/yolo26n_custom_batch1_nivel_3.hef"
+    tracker_config: "disertacao/baterias_hef/tracker_config/bytetrack_30fps.yaml"
+    test_dir: "mota_videos/marco/test/30FPS"
+    batch: 1
+    save_video: true
+    roi: "200,0"                      # Recorte 720x720 centrado na colmeia
+    area_entrada: "230,309,368,376"  # Orifício de entrada de Março no vídeo 1280x720
+    min_deslocamento: 30.0
+    metodo_estatico: "dispersao"
+    min_raio_dispersao: 15.0
+    comparar_metodos: true
+
+  - nome: "yolo26n_custom/mota_eval/marco_40fps"
+    model_path: "disertacao/modelos_raspberry/yolo26n_custom_batch1_nivel_3.hef"
+    tracker_config: "disertacao/baterias_hef/tracker_config/bytetrack_40fps.yaml"
+    test_dir: "mota_videos/marco/test/40FPS"
+    batch: 1
+    save_video: true
+    roi: "200,0"                      # Recorte 720x720 centrado na colmeia
+    area_entrada: "230,309,368,376"  # Orifício de entrada de Março no vídeo 1280x720
+    min_deslocamento: 30.0
+    metodo_estatico: "dispersao"
+    min_raio_dispersao: 15.0
+    comparar_metodos: true
+
+  - nome: "yolo26n_custom/mota_eval/marco_50fps"
+    model_path: "disertacao/modelos_raspberry/yolo26n_custom_batch1_nivel_3.hef"
+    tracker_config: "disertacao/baterias_hef/tracker_config/bytetrack_50fps.yaml"
+    test_dir: "mota_videos/marco/test/50FPS"
+    batch: 1
+    save_video: true
+    roi: "200,0"                      # Recorte 720x720 centrado na colmeia
+    area_entrada: "230,309,368,376"  # Orifício de entrada de Março no vídeo 1280x720
+    min_deslocamento: 30.0
+    metodo_estatico: "dispersao"
+    min_raio_dispersao: 15.0
+    comparar_metodos: true
+
+  - nome: "yolo26n_custom/mota_eval/marco_60fps"
+    model_path: "disertacao/modelos_raspberry/yolo26n_custom_batch1_nivel_3.hef"
+    tracker_config: "disertacao/baterias_hef/tracker_config/bytetrack_60fps.yaml"
+    test_dir: "mota_videos/marco/test/60FPS"
+    batch: 1
+    save_video: true
+    roi: "200,0"                      # Recorte 720x720 centrado na colmeia
+    area_entrada: "230,309,368,376"  # Orifício de entrada de Março no vídeo 1280x720
+    min_deslocamento: 30.0
+    metodo_estatico: "dispersao"
+    min_raio_dispersao: 15.0
+    comparar_metodos: true
+
+  - nome: "yolo26n_custom/mota_eval/marco_100fps"
+    model_path: "disertacao/modelos_raspberry/yolo26n_custom_batch1_nivel_3.hef"
+    tracker_config: "disertacao/baterias_hef/tracker_config/bytetrack_100fps.yaml"
+    test_dir: "mota_videos/marco/test/100FPS"
+    batch: 1
+    save_video: true
+    roi: "200,0"                      # Recorte 720x720 centrado na colmeia
+    area_entrada: "230,309,368,376"  # Orifício de entrada de Março no vídeo 1280x720
+    min_deslocamento: 30.0
+    metodo_estatico: "dispersao"
+    min_raio_dispersao: 15.0
+    comparar_metodos: true
+
+  - nome: "yolo26n_custom/mota_eval/marco_120fps"
+    model_path: "disertacao/modelos_raspberry/yolo26n_custom_batch1_nivel_3.hef"
+    tracker_config: "disertacao/baterias_hef/tracker_config/bytetrack_120fps.yaml"
+    test_dir: "mota_videos/marco/test/120FPS"
+    batch: 1
+    save_video: true
+    roi: "200,0"                      # Recorte 720x720 centrado na colmeia
+    area_entrada: "230,309,368,376"  # Orifício de entrada de Março no vídeo 1280x720
+    min_deslocamento: 30.0
+    metodo_estatico: "dispersao"
+    min_raio_dispersao: 15.0
+    comparar_metodos: true

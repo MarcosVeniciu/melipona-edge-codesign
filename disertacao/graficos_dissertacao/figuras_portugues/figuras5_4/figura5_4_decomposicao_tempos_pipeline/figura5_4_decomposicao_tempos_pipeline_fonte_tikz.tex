@@ -1,0 +1,116 @@
+% ==========================================================================
+% CÓDIGO-FONTE TIKZ ORIGINAL — figura5_4_decomposicao_tempos_pipeline
+% Este arquivo contém o código TikZ puro para edições manuais ou compilação local.
+% ==========================================================================
+% ==========================================================================
+% AUDITORIA DE DADOS E RASTREABILIDADE FORENSE — SUBSEÇÃO 5.4
+% Título: Figura 5.4: Decomposição de Tempos de Ciclo do Pipeline (ms/frame)
+% Fontes Primárias Auditadas:
+%   • testes_gpu/resultado_consolidado_bateria.csv
+%   • testes_raspberry/resultado_consolidado_bateria_hef.csv
+%   • testes_gpu/yolo26n_custom/auditoria/dezembro_120fps/metadados_auditoria.json
+%   • referencia_externa/barbalho2026borda Desempenho no Rastreamento de Abelhas na Borda Impactos da Quantização e Amostragem Temporal.txt
+% Geração 100% dinâmica via scripts Python e módulo comum.py.
+% ==========================================================================
+% Requer: \usetikzlibrary{arrows.meta,patterns}
+\begin{figure*}[htbp]
+    \centering
+    \resizebox{\textwidth}{!}{%
+    \begin{tikzpicture}[
+        x=0.12cm, y=1.25cm,
+        >=Stealth,
+        every node/.style={font=\footnotesize},
+        bar_inf/.style={fill=blue!65!cyan, draw=blue!80!black, thick},
+        bar_post/.style={fill=orange!75!yellow, draw=orange!90!black, thick},
+        bar_io/.style={fill=teal!45!gray, draw=teal!80!black, thick}
+    ]
+
+        % ------------------------------------------------------------------
+        % Linhas de Grade Verticais e Eixo X iniciando em (0, 0)
+        % ------------------------------------------------------------------
+        \foreach \x in {0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110} {
+            \draw[gray!30, thin] (\x, 0) -- (\x, 4.6);
+            \node[below, font=\scriptsize, text=gray!80] at (\x, -0.05) {\x};
+        }
+
+        % Eixo X horizontal com seta partindo de (0, 0)
+        \draw[->, thick, color=black!85] (0, 0) -- (116, 0);
+
+        % Rótulo do Eixo X posicionado centralizado abaixo dos números
+        \node[below=15pt, font=\footnotesize\bfseries, text=black!90] at (57.5, 0) {Tempo por Quadro [ms]};
+
+        % ------------------------------------------------------------------
+        % Linhas Críticas de Tempo Real (120 FPS = 8.33 ms / 30 FPS = 33.33 ms)
+        % ------------------------------------------------------------------
+        \draw[red!80!black, ultra thick, dashed] (8.33, 0) -- (8.33, 4.6);
+        \node[above, font=\scriptsize\bfseries, text=red!80!black, align=center] at (8.33, 4.65) {Limiar $120\text{ FPS}$\\($8{,}33\text{ ms}$)};
+
+        \draw[purple!85!black, thick, dashdotted] (33.33, 0) -- (33.33, 4.6);
+        \node[above, font=\scriptsize\bfseries, text=purple!85!black, align=center] at (33.33, 4.65) {Limiar $30\text{ FPS}$\\($33{,}33\text{ ms}$)};
+
+        % ------------------------------------------------------------------
+        % Legenda dos Componentes de Latência (Centralizada em x=57.5 e acima dos limiares)
+        % ------------------------------------------------------------------
+        \begin{scope}[shift={(5.0, 5.70)}]
+            \draw[fill=white, draw=gray!35, rounded corners=3pt] (-7.5, -0.28) rectangle (108.0, 0.35);
+            
+            % Item 1: Inferência
+            \draw[bar_inf] (-4.0, -0.12) rectangle (-0.5, 0.20);
+            \node[right, font=\scriptsize] at (0.1, 0.04) {Inferência ($t_{\text{inf}}$)};
+            
+            % Item 2: Pós-processamento / ByteTrack
+            \draw[bar_post] (23.5, -0.12) rectangle (27.0, 0.20);
+            \node[right, font=\scriptsize] at (27.3, 0.04) {Pós-processamento / ByteTrack ($t_{\text{post}}$)};
+            
+            % Item 3: I/O e Decodificação
+            \draw[bar_io] (73.5, -0.12) rectangle (77.0, 0.20);
+            \node[right, font=\scriptsize] at (77.3, 0.04) {I/O e Decodificação ($t_{\text{I/O}}$)};
+        \end{scope}
+
+        % ------------------------------------------------------------------
+        % BARRAS EMPILHADAS (Calculadas dinamicamente)
+        % ------------------------------------------------------------------
+        % 1. Pipeline: YOLO26-Custom ROI (GPU RTX 5090)
+        \node[left, font=\footnotesize\bfseries, align=right] at (-1.5, 1) {YOLO26-Custom ROI (GPU RTX 5090)};
+        \draw[bar_inf] (0.00, 0.72) rectangle (3.61, 1.28);
+        \node[font=\tiny\bfseries, text=black] at (1.81, 1.42) {3.6};
+        \draw[bar_post] (3.61, 0.72) rectangle (4.12, 1.28);
+        \draw[bar_io] (4.12, 0.72) rectangle (6.48, 1.28);
+        \node[font=\tiny\bfseries, text=teal!90!black] at (5.30, 1.42) {2.4};
+        \node[right, font=\scriptsize\bfseries, text=black!90] at (7.68, 1) {6.5\text{ ms}~(154.3\text{ FPS})};
+
+        % 2. Pipeline: YOLO26-Custom ROI (NPU Hailo-8L)
+        \node[left, font=\footnotesize\bfseries, align=right] at (-1.5, 2) {YOLO26-Custom ROI (NPU Hailo-8L)};
+        \draw[bar_inf] (0.00, 1.72) rectangle (4.48, 2.28);
+        \node[font=\tiny\bfseries, text=black] at (2.24, 2.42) {4.5};
+        \draw[bar_post] (4.48, 1.72) rectangle (5.78, 2.28);
+        \node[font=\tiny\bfseries, text=orange!90!black] at (5.13, 2.42) {1.3};
+        \draw[bar_io] (5.78, 1.72) rectangle (14.38, 2.28);
+        \node[font=\tiny\bfseries, text=white] at (10.08, 2) {8.6};
+        \node[right, font=\scriptsize\bfseries, text=black!90] at (15.58, 2) {14.4\text{ ms}~(69.5\text{ FPS})};
+
+        % 3. Pipeline: YOLO26n Standard ROI (NPU Hailo-8L)
+        \node[left, font=\footnotesize\bfseries, align=right] at (-1.5, 3) {YOLO26n Standard ROI (NPU Hailo-8L)};
+        \draw[bar_inf] (0.00, 2.72) rectangle (18.18, 3.28);
+        \node[font=\tiny\bfseries, text=white] at (9.09, 3) {18.2};
+        \draw[bar_post] (18.18, 2.72) rectangle (19.49, 3.28);
+        \node[font=\tiny\bfseries, text=orange!90!black] at (18.84, 2.58) {1.3};
+        \draw[bar_io] (19.49, 2.72) rectangle (26.66, 3.28);
+        \node[font=\tiny\bfseries, text=white] at (23.07, 3) {7.2};
+        \node[right, font=\scriptsize\bfseries, text=black!90] at (27.86, 3) {26.7\text{ ms}~(37.5\text{ FPS})};
+
+        % 4. Pipeline: Pipeline SAHI na Borda (Barbalho et al., 2026)
+        \node[left, font=\footnotesize\bfseries, align=right] at (-1.5, 4) {Pipeline SAHI na Borda (Barbalho et al., 2026)};
+        \draw[bar_inf] (0.00, 3.72) rectangle (60.00, 4.28);
+        \node[font=\tiny\bfseries, text=white] at (30.00, 4) {60.0};
+        \draw[bar_post] (60.00, 3.72) rectangle (98.00, 4.28);
+        \node[font=\tiny\bfseries, text=white] at (79.00, 4) {38.0};
+        \draw[bar_io] (98.00, 3.72) rectangle (106.00, 4.28);
+        \node[font=\tiny\bfseries, text=white] at (102.00, 4) {8.0};
+        \node[right, font=\scriptsize\bfseries, text=black!90] at (107.20, 4) {106.0\text{ ms}~(9.4\text{ FPS})};
+
+    \end{tikzpicture}%
+    }
+    \caption[Decomposição do tempo de ciclo por quadro (ROI vs. SAHI)]{Decomposição do tempo de ciclo por quadro ($t_{\text{inf}} + t_{\text{post}} + t_{\text{I/O}}$): comparação entre o pipeline SAHI na borda~\cite{barbalho2026borda} e o enquadramento ROI em passagem única.}
+    \label{fig:decomposicao_tempos_pipeline}
+\end{figure*}

@@ -1,0 +1,87 @@
+# ==============================================================================
+# Bateria de Avaliação e Benchmark de Inferência dos Modelos Treinados na GPU (CUDA)
+# Módulo: src/inferencia/avaliar_modelo_validacao.py
+# Padronização Oficial: batch_size = 1 (Aferição estrita de latência e precisão no dataset de validação)
+#
+# Divisão Experimental:
+#   - Grupo A (ROI 720x720): rtdetr-l, yolo11n, yolo26n (ROI), yolo26n_custom (P3-Only)
+#   - Grupo B (Ablação Resolução/SAHI): yolo26x (1280x720), yolo26n (1280x720), yolo26n (SAHI 640x640)
+# ==============================================================================
+
+output_dir: "./disertacao/testes_gpu"
+diretorio_exato: true
+device: "cuda:0"
+conf_thres: 0.25
+batch_size: 1
+
+testes:
+  # ==============================================================================
+  # GRUPO A: COMPARAÇÃO DE ARQUITETURAS NO ROI (720x720)
+  # ==============================================================================
+
+  # 1. RT-DETR-L Transformer Baseline (Upper Bound - 110.0 GFLOPs, 32.0M params)
+  # Dataset: dataset_v19 (Geometria 720x720 ROI Dezembro)
+  - nome: "rtdetr_l/inferencia/batch_1"
+    model_path: "Modelos/dataset_v19/rtdetr-l/treino_normal/2026-09-25-H04-M39/weights/best.pt"
+    download_dataset: "dataset_v19"
+    imgsz: 720
+    batch_size: 1
+    conf_thres: 0.25
+
+  # 2. YOLO11n Baseline Geracional (Controle incompatível com NPU devido a DFL Reshape)
+  # Dataset: dataset_v20 (2.352 imagens de validação oficial)
+  - nome: "yolo11n/inferencia/batch_1"
+    model_path: "Modelos/dataset_v20/yolo11n/treino_normal/2026-10-09-H09-M03/weights/best.pt"
+    download_dataset: "dataset_v20"
+    imgsz: 720
+    batch_size: 1
+    conf_thres: 0.25
+
+  # 3. YOLO26n Standard Multi-Scale (P3, P4, P5 - 122 camadas, 2.38M params, 5.2 GFLOPs)
+  # Referência FP32 (PyTorch padrão, quantize=None) para medir a perda de quantização INT8 do .hef Standard
+  - nome: "yolo26n_standard/inferencia/batch_1"
+    model_path: "Modelos/dataset_v20/yolo26n/treino_normal/2026-10-09-H02-M52/weights/best.pt"
+    download_dataset: "dataset_v20"
+    imgsz: 720
+    batch_size: 1
+    conf_thres: 0.25
+
+  # 4. YOLO26-Custom P3-Only Single-Scale (36 camadas, 109K params, 1.9 GFLOPs)
+  # Referência FP32 (PyTorch padrão, quantize=None) para medir a quantização INT8 do .hef Custom Single-Scale
+  - nome: "yolo26n_custom/inferencia/batch_1"
+    model_path: "Modelos/dataset_v20/yolo26n_custon_28082026/treino_normal/2026-10-09-H03-M04/weights/best.pt"
+    download_dataset: "dataset_v20"
+    imgsz: 720
+    batch_size: 1
+    conf_thres: 0.25
+
+  # ==============================================================================
+  # GRUPO B: ABLAÇÃO DE RESOLUÇÃO E SAHI (SEM ROI)
+  # ==============================================================================
+
+  # 5. YOLO26x Frame Cheio 1280x720 (Teto CNN em Resolução Nativa - Custo Pesado vs ROI)
+  # Dataset: dataset_v16 (Imagens nativas 1280x720)
+  - nome: "yolo26x/inferencia/batch_1"
+    model_path: "Modelos/dataset_v16/yolo26x/treino_normal/2026-10-09-H04-M13/weights/best.pt"
+    download_dataset: "dataset_v16"
+    imgsz: 1280
+    batch_size: 1
+    conf_thres: 0.25
+
+  # 6. YOLO26n Frame Cheio 1280x720 (Controle de Resolução Nativa - Perda de Precisão em Pólen)
+  # Dataset: dataset_v16 (Imagens nativas 1280x720)
+  - nome: "yolo26n_nativo/inferencia/batch_1"
+    model_path: "Modelos/dataset_v16/yolo26n/treino_normal/2026-10-09-H08-M23/weights/best.pt"
+    download_dataset: "dataset_v16"
+    imgsz: 1280
+    batch_size: 1
+    conf_thres: 0.25
+
+  # 7. YOLO26n Fatiamento SAHI 640x640 (Controle de Fatiamento SAHI - Latência de múltiplos NMS)
+  # Dataset: dataset_v15 (Fatias 640x640)
+  - nome: "yolo26n_sahi/inferencia/batch_1"
+    model_path: "Modelos/dataset_v15/yolo26n/treino_normal/2026-10-09-H09-M11/weights/best.pt"
+    download_dataset: "dataset_v15"
+    imgsz: 640
+    batch_size: 1
+    conf_thres: 0.25

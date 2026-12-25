@@ -1,0 +1,194 @@
+% ==========================================================================
+% CÓDIGO-FONTE TIKZ ORIGINAL — figura5_5_curvas_sensibilidade_fps
+% Este arquivo contém o código TikZ puro para edições manuais ou compilação local.
+% ==========================================================================
+% ==========================================================================
+% AUDITORIA DE DADOS E RASTREABILIDADE FORENSE — SUBSEÇÃO 5.5
+% Título: Figura 5.5: Sensibilidade à Taxa de Amostragem Temporal e Decomposição HOTA
+% Fontes Primárias Auditadas:
+%   • testes_gpu/resultado_consolidado_bateria.csv
+%   • testes_raspberry/resultado_consolidado_bateria_hef.csv
+% Geração 100% dinâmica via scripts Python e módulo comum.py.
+% ==========================================================================
+% Requer: \usetikzlibrary{arrows.meta}
+\begin{figure*}[htbp]
+    \centering
+    \resizebox{\textwidth}{!}{%
+    \begin{tikzpicture}[
+        x=0.86cm, y=0.90cm,
+        >=Stealth,
+        every node/.style={font=\small}
+    ]
+
+        % ==================================================================
+        % PAINEL (a): Evolução de MOTA, HOTA e IDF1 vs. Taxa de Captura
+        % ==================================================================
+        \begin{scope}[shift={(0,0)}]
+            % Título Conciso do Painel (a)
+            \node[font=\normalsize\bfseries, text=black!90] at (3.1, 6.85) {(a) Sensibilidade de MOTA, HOTA e IDF1};
+
+            % Legenda Painel (a) - Caixa Superior Externa (3 linhas x 2 colunas)
+            \draw[fill=white, draw=gray!35, rounded corners=3pt] (-0.45, 4.85) rectangle (7.05, 6.45);
+            
+            % Linha 1: MOTA (y = 6.12)
+            \draw[very thick, color=teal!85!black] (-0.25, 6.12) -- (0.25, 6.12);
+            \fill[teal!85!black] (0.00, 6.12) circle (1.6pt);
+            \node[right, font=\scriptsize] at (0.30, 6.12) {MOTA (Cust. INT8)};
+
+            \draw[thick, dashed, color=teal!85!black] (3.65, 6.12) -- (4.15, 6.12);
+            \node[right, font=\scriptsize] at (4.20, 6.12) {MOTA (Cust. FP32)};
+
+            % Linha 2: HOTA (y = 5.65)
+            \draw[very thick, color=blue!80!black] (-0.25, 5.65) -- (0.25, 5.65);
+            \fill[blue!80!black] (0.00, 5.65) circle (1.6pt);
+            \node[right, font=\scriptsize] at (0.30, 5.65) {HOTA (Cust. INT8)};
+
+            \draw[thick, dashed, color=blue!80!black] (3.65, 5.65) -- (4.15, 5.65);
+            \node[right, font=\scriptsize] at (4.20, 5.65) {HOTA (Cust. FP32)};
+
+            % Linha 3: IDF1 e Comparativo Standard (y = 5.18)
+            \draw[very thick, color=purple!80!black] (-0.25, 5.18) -- (0.25, 5.18);
+            \fill[purple!80!black] (0.00, 5.18) circle (1.6pt);
+            \node[right, font=\scriptsize] at (0.30, 5.18) {IDF1 (Cust. INT8)};
+
+            \draw[thick, dotted, color=orange!90!black] (3.65, 5.18) -- (4.15, 5.18);
+            \fill[orange!90!black] (3.90, 5.18) circle (1.4pt);
+            \node[right, font=\scriptsize] at (4.20, 5.18) {MOTA (Std. INT8)};
+
+            % Grade do Gráfico (sem grade fixa 1cm para evitar linhas duplas)
+            \draw[gray!25, very thin] (0, 4.5) -- (6.0, 4.5);
+            \draw[gray!25, very thin] (6.0, 0) -- (6.0, 4.5);
+            \foreach \y/\rot in {0.00/30\%, 0.64/40\%, 1.29/50\%, 1.93/60\%, 2.57/70\%, 3.21/80\%, 3.86/90\%, 4.50/100\%} {
+                \draw[gray!25, very thin] (0, \y) -- (6.0, \y);
+                \node[left, font=\footnotesize, text=gray!85] at (-0.08, \y) {\rot};
+            }
+            \foreach \x/\rot in {0.20/30, 0.82/40, 1.43/50, 2.05/60, 4.52/100, 5.75/120} {
+                \draw[gray!25, very thin] (\x, 0) -- (\x, 4.5);
+                \node[below, font=\footnotesize, text=gray!85] at (\x, -0.08) {\rot};
+            }
+
+            % Eixos Coordenados
+            \draw[->, thick, color=black!85] (0, 0) -- (6.3, 0);
+            \draw[->, thick, color=black!85] (0, 0) -- (0, 4.7);
+            
+            % Rótulos dos Eixos (Centralizados e Laterais)
+            \node[below, font=\small\bfseries, text=black!90] at (3.0, -0.60) {Taxa de Amostragem (FPS)};
+            \node[above, rotate=90, font=\small\bfseries, text=black!90] at (-1.00, 2.25) {Métrica [\%]};
+
+            % Curvas de MOTA, HOTA e IDF1
+            % MOTA YOLO26-Custom NPU INT8
+            \draw[very thick, color=teal!85!black] (0.20, 3.89) -- (0.82, 3.91) -- (1.43, 3.95) -- (2.05, 3.98) -- (4.52, 4.02) -- (5.75, 4.06);
+            \foreach \x/\y in {0.20/3.89, 0.82/3.91, 1.43/3.95, 2.05/3.98, 4.52/4.02, 5.75/4.06} \fill[teal!85!black] (\x, \y) circle (1.8pt);
+
+            % MOTA YOLO26-Custom GPU FP32
+            \draw[thick, dashed, color=teal!85!black] (0.20, 3.94) -- (0.82, 3.93) -- (1.43, 3.99) -- (2.05, 4.01) -- (4.52, 4.06) -- (5.75, 4.09);
+
+            % HOTA YOLO26-Custom NPU INT8
+            \draw[very thick, color=blue!80!black] (0.20, 1.46) -- (0.82, 1.07) -- (1.43, 0.56) -- (2.05, 0.55) -- (4.52, 0.40) -- (5.75, 0.41);
+            \foreach \x/\y in {0.20/1.46, 0.82/1.07, 1.43/0.56, 2.05/0.55, 4.52/0.40, 5.75/0.41} \fill[blue!80!black] (\x, \y) circle (1.8pt);
+
+            % HOTA YOLO26-Custom GPU FP32
+            \draw[thick, dashed, color=blue!80!black] (0.20, 1.47) -- (0.82, 1.09) -- (1.43, 0.56) -- (2.05, 0.36) -- (4.52, 0.40) -- (5.75, 0.42);
+
+            % IDF1 YOLO26-Custom NPU INT8
+            \draw[very thick, color=purple!80!black] (0.20, 3.05) -- (0.82, 2.25) -- (1.43, 1.10) -- (2.05, 1.08) -- (4.52, 0.78) -- (5.75, 0.79);
+            \foreach \x/\y in {0.20/3.05, 0.82/2.25, 1.43/1.10, 2.05/1.08, 4.52/0.78, 5.75/0.79} \fill[purple!80!black] (\x, \y) circle (1.8pt);
+
+            % MOTA YOLO26n Standard NPU INT8
+            \draw[thick, dotted, color=orange!90!black] (0.20, 3.37) -- (0.82, 3.51) -- (1.43, 3.35) -- (2.05, 3.34) -- (4.52, 3.43) -- (5.75, 3.46);
+            \foreach \x/\y in {0.20/3.37, 0.82/3.51, 1.43/3.35, 2.05/3.34, 4.52/3.43, 5.75/3.46} \fill[orange!90!black] (\x, \y) circle (1.5pt);
+        \end{scope}
+
+        % ==================================================================
+        % PAINEL (b): Decomposição Ortogonal DetA vs. AssA e Fragmentação (IDSW)
+        % ==================================================================
+        \begin{scope}[shift={(0, -8.85)}]
+            % Título Conciso do Painel (b)
+            \node[font=\normalsize\bfseries, text=black!90] at (3.1, 6.85) {(b) Decomposição DetA vs. AssA e IDSW};
+
+            % Legenda Painel (b) - Caixa Superior Externa (3 linhas x 2 colunas)
+            \draw[fill=white, draw=gray!35, rounded corners=3pt] (-0.45, 4.85) rectangle (6.95, 6.45);
+            
+            % Linha 1: DetA (y = 6.12)
+            \draw[ultra thick, color=green!60!black] (-0.25, 6.12) -- (0.25, 6.12);
+            \fill[green!60!black] (0.00, 6.12) circle (1.7pt);
+            \node[right, font=\scriptsize] at (0.30, 6.12) {DetA (Cust. INT8)};
+
+            \draw[thick, dashed, color=green!60!black] (3.60, 6.12) -- (4.10, 6.12);
+            \node[right, font=\scriptsize] at (4.15, 6.12) {DetA (Std. INT8)};
+
+            % Linha 2: AssA (y = 5.65)
+            \draw[ultra thick, color=orange!85!black] (-0.25, 5.65) -- (0.25, 5.65);
+            \fill[orange!85!black] (0.00, 5.65) circle (1.7pt);
+            \node[right, font=\scriptsize] at (0.30, 5.65) {AssA (Cust. INT8)};
+
+            \draw[thick, dashed, color=orange!85!black] (3.60, 5.65) -- (4.10, 5.65);
+            \node[right, font=\scriptsize] at (4.15, 5.65) {AssA (Std. INT8)};
+
+            % Linha 3: IDSW (y = 5.18)
+            \draw[thick, color=red!80!black] (-0.25, 5.18) -- (0.25, 5.18);
+            \fill[red!80!black] (0.00 - 0.05, 5.18 - 0.05) rectangle (0.00 + 0.05, 5.18 + 0.05);
+            \node[right, font=\scriptsize, text=red!80!black] at (0.30, 5.18) {IDSW (Cust. INT8)};
+
+            \draw[thick, dashed, color=red!80!black] (3.60, 5.18) -- (4.10, 5.18);
+            \fill[red!80!black] (3.85, 5.18 + 0.07) -- (3.85 - 0.07, 5.18 - 0.05) -- (3.85 + 0.07, 5.18 - 0.05) -- cycle;
+            \node[right, font=\scriptsize, text=red!80!black] at (4.15, 5.18) {IDSW (Std. INT8)};
+
+            % Grade do Gráfico (eixo secundário IDSW 0-25 e folga lateral)
+            \draw[gray!25, very thin] (0, 4.5) -- (6.0, 4.5);
+            \foreach \y/\rot in {0.00/15\%, 0.82/25\%, 1.64/35\%, 2.45/45\%, 3.27/55\%, 4.09/65\%} {
+                \draw[gray!25, very thin] (0, \y) -- (6.0, \y);
+                \node[left, font=\footnotesize, text=gray!85] at (-0.08, \y) {\rot};
+            }
+            \foreach \y/\rot in {0.00/0, 0.90/5, 1.80/10, 2.70/15, 3.60/20, 4.50/25} {
+                \draw[red!40, thin] (5.9, \y) -- (6.0, \y);
+                \node[right, font=\footnotesize, text=red!80!black] at (6.08, \y) {\rot};
+            }
+            \foreach \x/\rot in {0.20/30, 0.82/40, 1.43/50, 2.05/60, 4.52/100, 5.75/120} {
+                \draw[gray!25, very thin] (\x, 0) -- (\x, 4.5);
+                \node[below, font=\footnotesize, text=gray!85] at (\x, -0.08) {\rot};
+            }
+
+            % Eixos Coordenados
+            \draw[->, thick, color=black!85] (0, 0) -- (6.3, 0);
+            \draw[->, thick, color=black!85] (0, 0) -- (0, 4.7);
+            \draw[->, thick, color=red!80!black] (6.0, 0) -- (6.0, 4.7);
+
+            % Rótulos dos Eixos (Centralizados e Laterais)
+            \node[below, font=\small\bfseries, text=black!90] at (3.0, -0.60) {Taxa de Amostragem (FPS)};
+            \node[above, rotate=90, font=\small\bfseries, text=black!90] at (-0.95, 2.25) {DetA / AssA [\%]};
+            \node[above, rotate=-90, font=\small\bfseries, text=red!80!black] at (6.95, 2.25) {Trocas de ID (IDSW)};
+
+            % Curvas de DetA, AssA e IDSW
+            % DetA YOLO26-Custom NPU INT8 (Invariante)
+            \draw[ultra thick, color=green!60!black] (0.20, 3.97) -- (0.82, 3.95) -- (1.43, 3.96) -- (2.05, 3.97) -- (4.52, 3.99) -- (5.75, 4.01);
+            \foreach \x/\y in {0.20/3.97, 0.82/3.95, 1.43/3.96, 2.05/3.97, 4.52/3.99, 5.75/4.01} \fill[green!60!black] (\x, \y) circle (2.0pt);
+
+            % DetA YOLO26n Standard NPU INT8
+            \draw[thick, dashed, color=green!60!black] (0.20, 3.65) -- (0.82, 3.67) -- (1.43, 3.64) -- (2.05, 3.64) -- (4.52, 3.69) -- (5.75, 3.69);
+
+            % AssA YOLO26-Custom NPU INT8 (Declínio)
+            \draw[ultra thick, color=orange!85!black] (0.20, 2.36) -- (0.82, 1.58) -- (1.43, 0.70) -- (2.05, 0.68) -- (4.52, 0.46) -- (5.75, 0.48);
+            \foreach \x/\y in {0.20/2.36, 0.82/1.58, 1.43/0.70, 2.05/0.68, 4.52/0.46, 5.75/0.48} \fill[orange!85!black] (\x, \y) circle (2.0pt);
+
+            % AssA YOLO26n Standard NPU INT8
+            \draw[thick, dashed, color=orange!85!black] (0.20, 2.40) -- (0.82, 1.33) -- (1.43, 0.58) -- (2.05, 0.22) -- (4.52, 0.29) -- (5.75, 0.27);
+
+            % IDSW Custom NPU (Eixo Secundário)
+            \draw[thick, color=red!80!black] (0.20, 0.36) -- (0.82, 0.36) -- (1.43, 0.72) -- (2.05, 0.90) -- (4.52, 1.08) -- (5.75, 1.26);
+            \foreach \x/\y in {0.20/0.36, 0.82/0.36, 1.43/0.72, 2.05/0.90, 4.52/1.08, 5.75/1.26} {
+                \fill[red!80!black] (\x - 0.06, \y - 0.06) rectangle (\x + 0.06, \y + 0.06);
+            }
+
+            % IDSW Standard NPU (Eixo Secundário)
+            \draw[thick, dashed, color=red!80!black] (0.20, 0.18) -- (0.82, 0.72) -- (1.43, 1.08) -- (2.05, 1.44) -- (4.52, 1.62) -- (5.75, 3.60);
+            \foreach \x/\y in {0.20/0.18, 0.82/0.72, 1.43/1.08, 2.05/1.44, 4.52/1.62, 5.75/3.60} {
+                \fill[red!80!black] (\x, \y + 0.08) -- (\x - 0.08, \y - 0.06) -- (\x + 0.08, \y - 0.06) -- cycle;
+            }
+        \end{scope}
+
+    \end{tikzpicture}%
+    }
+    \caption[Sensibilidade à taxa de amostragem temporal (30 a 120 FPS)]{Sensibilidade à taxa de amostragem ($30\text{ a }120\text{ FPS}$) em Dezembro/2025: (a) evolução de MOTA em oposição a HOTA e IDF1; (b) estabilidade da detecção ($\text{DetA}$) frente à variação da associação temporal ($\text{AssA}$) e trocas de identidade ($\text{IDSW}$).}
+    \label{fig:curvas_sensibilidade_fps}
+\end{figure*}

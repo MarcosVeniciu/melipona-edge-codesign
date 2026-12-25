@@ -1,0 +1,38 @@
+tracker_name: ocsort
+tracker_config:
+  metodo_pos: wbf
+  iou_thresh_manual: 0.6551
+  min_conf_pre_tracking: 0.357
+  ocsort_det_thresh: 0.2895
+  ocsort_max_age: 73
+  ocsort_iou_threshold: 0.6159
+  limiar_movimento_estatico: 1.2052
+score_robust: 137.4
+mu_score: 137.4
+std_score: 0.0
+metrics:
+  hota: 51.01
+  deta: 58.48
+  assa: 44.75
+  loca: 68.87
+  mota: 86.39
+  idf1: 72.87
+metrics_por_cena:
+  100FPS:
+    hota: 51.01
+    deta: 58.48
+    assa: 44.75
+    loca: 68.87
+    mota: 86.39
+    idf1: 72.87
+    score: 137.4
+meta:
+  fps: 100
+  mes: dezembro
+  timestamp: 2026-07-28-H07-M50
+  num_cenas: 1
+  cenas_validadas:
+  - 100FPS
+  videos_validados:
+  - 2025_12_12_h14_M59_S50_100FPS.mp4
+  model_path: best.pt

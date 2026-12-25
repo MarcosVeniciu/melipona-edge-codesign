@@ -1,0 +1,53 @@
+# ==============================================================================
+# Dependências do Projeto Melipona Tracking para Raspberry Pi 5 + Hailo-8/8L NPU
+# ==============================================================================
+# ⚠️ DIRETRIZES CRÍTICAS DE INSTALAÇÃO NO RASPBERRY PI 5:
+#
+# 1. NUMPY 1.X OBRIGATÓRIO (NPU HAILO-8L):
+#    A extensão C do SDK Hailo (_pyhailort.so) exige a C-API do NumPy 1.x.
+#    O NumPy 2.x corrompe a passagem de buffers PCIe (gerando métricas zeradas).
+#    Mantenha fixo: numpy==1.26.4.
+#
+# 2. PYTORCH CPU-ONLY (SEM DEPENDÊNCIAS NVIDIA CUDA):
+#    O PyPI padrão distribui binários aarch64 compilados com CUDA hardcoded
+#    (que tentam carregar libcudart/libcublasLt e falham no Raspberry Pi).
+#    A versão oficial compilada exclusivamente para CPU ARM64 deve ser instalada de:
+#       pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+#
+# 3. ORDEM RECOMENDADA DE INSTALAÇÃO DO AMBIENTE:
+#    a) python3 -m venv venv_mota
+#    b) cat <<EOF > venv_mota/lib/python3.11/site-packages/hailo.pth
+#       /usr/local/lib/python3.11/dist-packages
+#       /usr/lib/python3/dist-packages
+#       /usr/lib/python3.11/dist-packages
+#       EOF
+#    c) source venv_mota/bin/activate
+#    d) pip install numpy==1.26.4
+#    e) pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+#    f) pip install -r requirements_raspberry.txt
+#    g) pip cache purge
+# ==============================================================================
+
+# Core & Numérico
+numpy==1.26.4
+pandas==2.2.2
+scipy==1.11.4
+scikit-learn==1.4.2
+
+# Visão Computacional & Redes Neurais
+opencv-python==4.9.0.80
+ultralytics==8.2.70
+sahi==0.11.18
+
+# Rastreamento & Métricas (MOTA)
+motmetrics==1.4.0
+boxmot==10.0.81
+lapx>=0.5.5
+
+# Utilitários e Downloaders
+pyyaml==6.0.1
+gdown==5.2.0
+tqdm==4.66.4
+requests==2.31.0
+matplotlib==3.8.4
+imageio-ffmpeg>=0.5.1

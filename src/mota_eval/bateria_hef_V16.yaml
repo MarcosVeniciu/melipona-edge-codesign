@@ -1,0 +1,130 @@
+# Configuração de Bateria Granular de Testes para Hailo-8L NPU (Raspberry Pi 5)
+output_dir: "./resultados_mota_hef_V16"
+save_video: true
+device: "cpu"
+
+# Resolução das fatias SAHI (Para desativar SAHI e usar o frame por inteiro 1280x736, altere para 736 e 1280):
+slice_height: 736
+slice_width: 1280
+imgsz_w: 1280
+imgsz_h: 736
+overlap_height_ratio: 0.0
+overlap_width_ratio: 0.0
+
+
+testes:
+  # ==============================================================================
+  # Teste 1 (Frame Rate)
+  # Avaliação da variação de FPS (30 a 120 FPS) nos vídeos de Dezembro.
+  # Modelo: dataset_16_yolo26n_batch1_nivel_3.hef
+  # ==============================================================================
+  - nome: "teste_1_framerate_30fps_dezembro"
+    model_path: "Modelos/dataset_v16/yolo26n/treino_normal/2026-07-30-H02-M13/weights/hef_model/dataset_16_yolo26n_1280x720_batch1_nivel_3.hef"
+    tracker_config: "tracker_configs/dezembro/30FPS/2026-07-28-H05-M33/bytetrack_30FPS_dezembro.yaml"
+    test_dir: "mota_videos/dezembro/test/30FPS"
+    batch: 1
+    save_video: true
+
+  - nome: "teste_1_framerate_40fps_dezembro"
+    model_path: "Modelos/dataset_v16/yolo26n/treino_normal/2026-07-30-H02-M13/weights/hef_model/dataset_16_yolo26n_1280x720_batch1_nivel_3.hef"
+    tracker_config: "tracker_configs/dezembro/40FPS/2026-07-28-H06-M00/bytetrack_40FPS_dezembro.yaml"
+    test_dir: "mota_videos/dezembro/test/40FPS"
+    batch: 1
+    save_video: true
+
+  - nome: "teste_1_framerate_50fps_dezembro"
+    model_path: "Modelos/dataset_v16/yolo26n/treino_normal/2026-07-30-H02-M13/weights/hef_model/dataset_16_yolo26n_1280x720_batch1_nivel_3.hef"
+    tracker_config: "tracker_configs/dezembro/50FPS/2026-07-28-H06-M34/bytetrack_50FPS_dezembro.yaml"
+    test_dir: "mota_videos/dezembro/test/50FPS"
+    batch: 1
+    save_video: true
+
+  - nome: "teste_1_framerate_60fps_dezembro"
+    model_path: "Modelos/dataset_v16/yolo26n/treino_normal/2026-07-30-H02-M13/weights/hef_model/dataset_16_yolo26n_1280x720_batch1_nivel_3.hef"
+    tracker_config: "tracker_configs/dezembro/60FPS/2026-07-28-H07-M07/bytetrack_60FPS_dezembro.yaml"
+    test_dir: "mota_videos/dezembro/test/60FPS"
+    batch: 1
+    save_video: true
+
+  - nome: "teste_1_framerate_100fps_dezembro"
+    model_path: "Modelos/dataset_v16/yolo26n/treino_normal/2026-07-30-H02-M13/weights/hef_model/dataset_16_yolo26n_1280x720_batch1_nivel_3.hef"
+    tracker_config: "tracker_configs/dezembro/100FPS/2026-07-28-H07-M50/bytetrack_100FPS_dezembro.yaml"
+    test_dir: "mota_videos/dezembro/test/100FPS"
+    batch: 1
+    save_video: true
+
+  - nome: "teste_1_framerate_120fps_dezembro"
+    model_path: "Modelos/dataset_v16/yolo26n/treino_normal/2026-07-30-H02-M13/weights/hef_model/dataset_16_yolo26n_1280x720_batch1_nivel_3.hef"
+    tracker_config: "tracker_configs/dezembro/120FPS/2026-07-28-H08-M37/bytetrack_120FPS_dezembro.yaml"
+    test_dir: "mota_videos/dezembro/test/120FPS"
+    batch: 1
+    save_video: true
+
+
+  # ==============================================================================
+  # Teste 2 (Iluminação/Hora)
+  # Avaliação da iluminação/horários do dia (10h às 18h) nos vídeos de Março em 60 FPS.
+  # Modelo: dataset_16_yolo26n_batch1_nivel_1.hef
+  # ==============================================================================
+  - nome: "teste_2_iluminacao_60fps_marco"
+    model_path: "Modelos/dataset_v16/yolo26n/treino_normal/2026-07-30-H02-M13/weights/hef_model/dataset_16_yolo26n_1280x720_batch1_nivel_3.hef"
+    tracker_config: "tracker_configs/marco/60FPS/2026-07-28-H08-M50/bytetrack_60FPS_marco.yaml"
+    test_dir: "mota_videos/marco/test/60FPS"
+    batch: 1
+    save_video: true
+
+
+  # ==============================================================================
+  # Teste 3 (Hardware/Batch)
+  # Avaliação de vazão/latência do acelerador variando os 14 arquivos .hef
+  # Vídeo fixo: 120 FPS de Dezembro (so tem um video)
+  # ==============================================================================
+  - nome: "teste_3_hardware_b1_n1"
+    model_path: "Modelos/dataset_v16/yolo26n/treino_normal/2026-07-30-H02-M13/weights/hef_model/dataset_16_yolo26n_1280x720_batch1_nivel_1hef"
+    tracker_config: "tracker_configs/marco/120FPS/2026-07-28-H11-M10/bytetrack_120FPS_marco.yaml"
+    test_dir: "mota_videos/marco/test/120FPS/12h00_Sol_a_Pino_120fps"
+    batch: 1
+    save_video: true
+
+  - nome: "teste_3_hardware_b1_n2"
+    model_path: "Modelos/dataset_v16/yolo26n/treino_normal/2026-07-30-H02-M13/weights/hef_model/dataset_16_yolo26n_1280x720_batch1_nivel_2.hef"
+    tracker_config: "tracker_configs/marco/120FPS/2026-07-28-H11-M10/bytetrack_120FPS_marco.yaml"
+    test_dir: "mota_videos/marco/test/120FPS/12h00_Sol_a_Pino_120fps"
+    batch: 1
+    save_video: true
+
+  - nome: "teste_3_hardware_b1_n3"
+    model_path: "Modelos/dataset_v16/yolo26n/treino_normal/2026-07-30-H02-M13/weights/hef_model/dataset_16_yolo26n_1280x720_batch1_nivel_3.hef"
+    tracker_config: "tracker_configs/marco/120FPS/2026-07-28-H11-M10/bytetrack_120FPS_marco.yaml"
+    test_dir: "mota_videos/marco/test/120FPS/12h00_Sol_a_Pino_120fps"
+    batch: 1
+    save_video: true
+
+  - nome: "teste_3_hardware_b2_n1"
+    model_path: "Modelos/dataset_v16/yolo26n/treino_normal/2026-07-30-H02-M13/weights/hef_model/dataset_16_yolo26n_1280x720_batch2_nivel_1.hef"
+    tracker_config: "tracker_configs/marco/120FPS/2026-07-28-H11-M10/bytetrack_120FPS_marco.yaml"
+    test_dir: "mota_videos/marco/test/120FPS/12h00_Sol_a_Pino_120fps"
+    batch: 2
+    save_video: true
+
+  - nome: "teste_3_hardware_b2_n2"
+    model_path: "Modelos/dataset_v16/yolo26n/treino_normal/2026-07-30-H02-M13/weights/hef_model/dataset_16_yolo26n_1280x720_batch2_nivel_2.hef"
+    tracker_config: "tracker_configs/marco/120FPS/2026-07-28-H11-M10/bytetrack_120FPS_marco.yaml"
+    test_dir: "mota_videos/marco/test/120FPS/12h00_Sol_a_Pino_120fps"
+    batch: 2
+    save_video: true
+
+  - nome: "teste_3_hardware_b2_n3"
+    model_path: "Modelos/dataset_v16/yolo26n/treino_normal/2026-07-30-H02-M13/weights/hef_model/dataset_16_yolo26n_1280x720_batch2_nivel_3.hef"
+    tracker_config: "tracker_configs/marco/120FPS/2026-07-28-H11-M10/bytetrack_120FPS_marco.yaml"
+    test_dir: "mota_videos/marco/test/120FPS/12h00_Sol_a_Pino_120fps"
+    batch: 2
+    save_video: true
+
+  # ==============================================================================
+  # Teste 4 (Degradação Domínio)
+  # Comparação direta de MOTA entre o vídeo de Dezembro (In-Domain) e Março (Out-of-Domain) a 60 FPS 15h.
+  # Modelo: yolo26n_batch1_nivel_3.hef
+  # ==============================================================================
+  # - nome: "teste_4_dominio_60fps_dezembro" Ja esta sendo feito no teste_1_framerate_60fps_dezembro
+  # - nome: "teste_4_dominio_60fps_marco_15h" ja esta sendo feito no teste_2_iluminacao_60fps_marco

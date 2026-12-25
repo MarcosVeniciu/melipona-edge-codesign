@@ -1,0 +1,38 @@
+tracker_name: botsort
+tracker_config:
+  metodo_pos: wbf
+  iou_thresh_manual: 0.3
+  min_conf_pre_tracking: 0.3064
+  botsort_track_high_thresh: 0.5397
+  botsort_track_buffer: 62
+  botsort_match_thresh: 0.8962
+  limiar_movimento_estatico: 0.3747
+score_robust: 138.63
+mu_score: 138.63
+std_score: 0.0
+metrics:
+  hota: 55.26
+  deta: 58.29
+  assa: 52.46
+  loca: 63.71
+  mota: 83.37
+  idf1: 83.76
+metrics_por_cena:
+  40FPS:
+    hota: 55.26
+    deta: 58.29
+    assa: 52.46
+    loca: 63.71
+    mota: 83.37
+    idf1: 83.76
+    score: 138.63
+meta:
+  fps: 40
+  mes: dezembro
+  timestamp: 2026-07-28-H06-M00
+  num_cenas: 1
+  cenas_validadas:
+  - 40FPS
+  videos_validados:
+  - 2025_12_12_h14_M59_S50_40FPS.mp4
+  model_path: best.pt

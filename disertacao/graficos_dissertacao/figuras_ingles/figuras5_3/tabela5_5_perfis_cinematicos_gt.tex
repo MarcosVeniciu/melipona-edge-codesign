@@ -1,0 +1,47 @@
+% ==========================================================================
+% DATA AUDIT AND FORENSIC TRACEABILITY — SUBSECTION 5.3
+% Title: Table 5.5: Kinematic Profile of Ground Truth Trajectories
+% Primary Audited Sources:
+%   • disertacao/relatorio_comparativo_trackers_fluxo.md
+%   • comparacao_trackers/bytetrack_otimizado/metricas_por_gt_id.csv
+%   • comparacao_trackers/ocsort_otimizado/metricas_por_gt_id.csv
+%   • comparacao_trackers/botsort_baseline/metricas_por_gt_id.csv
+%   • comparacao_trackers/bytetrack_otimizado/bytetrack_otimizado.md
+%   • disertacao/testes_gpu/rtdetr_l/auditoria/dezembro_120fps/metadados_auditoria.json
+%   • disertacao/testes_gpu/rtdetr_l/auditoria/dezembro_120fps/gt_id_9/analise_falhas_gt_id_9.md
+%   • disertacao/testes_gpu/rtdetr_l/auditoria/dezembro_120fps/gt_id_9/ciclo_vida_gt_id_9.html
+%   • disertacao/testes_gpu/rtdetr_l/auditoria/dezembro_120fps/gt_id_9/frames_falha/frame_07028_baixa_confianca.png
+%   • disertacao/testes_gpu/rtdetr_l/auditoria/dezembro_120fps/gt_id_9/frames_falha/frame_07069_baixa_confianca.png
+% 100% dynamically generated via Python scripts and comum.py module.
+% ==========================================================================
+\begin{table*}[tbp]
+    \centering
+    \small
+    \setlength{\tabcolsep}{4.5pt}
+    \caption[Kinematic profile of ground-truth trajectories]{Kinematic profile of reference trajectories (\textit{Ground Truth}, December 2025, $120\text{ FPS}$): spatial dispersion ($r_{\text{RMS}}$), identity bleeding, and track fragmentation.}
+    \label{tab:perfis_cinematicos_gt}
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{c l c r c c c c c c}
+        \toprule
+        \multirow{2}{*}{\textbf{\# GT ID}} & 
+        \multirow{2}{*}{\textbf{Biological Role}} & 
+        \multirow{2}{*}{\textbf{Duration (frm / s)}} & 
+        \multirow{2}{*}{$\Delta_{\text{net}}$ \textbf{(px)}} & 
+        \multirow{2}{*}{\textbf{Straightness ($S_{\text{str}}$)}} & 
+        \multirow{2}{*}{$r_{\text{RMS}}$ \textbf{(px)}} & 
+        \multirow{2}{*}{\textbf{RMS Class.}} & 
+        \multicolumn{3}{c}{\textbf{Assigned Track IDs}} \\
+        \cmidrule(lr){8-10}
+        & & & & & & & \textbf{BoT-SORT} & \textbf{OC-SORT} & \textbf{ByteTrack} \\
+        \midrule
+        \#1 & Static Guard (Start) & 36 (0.30\,s) & 16.2 & 0.82 & \textbf{3.70} & \textcolor{red!70!black}{Discarded} & \texttt{0, 1} & \texttt{0, 1} & \texttt{\textbf{0, 2}} \\
+        \#5 & Inbound Forager & 44 (0.37\,s) & 486.0 & 0.86 & \textbf{138.21} & \textcolor{green!60!black}{Approved} & \texttt{1} & \texttt{1} & \texttt{\textbf{1, 2}} \\
+        \#6 & Continuous Guard (Interior) & 741 (6.18\,s) & 33.6 & 0.26 & \textbf{8.37} & \textcolor{red!70!black}{Discarded} & \texttt{2, 4} & \texttt{2, 3, 7} & \texttt{\textbf{3, 5}} \\
+        \#7 & Inbound Forager & 58 (0.48\,s) & 494.6 & 0.91 & \textbf{155.62} & \textcolor{green!60!black}{Approved} & \texttt{4} & \texttt{3} & \texttt{\textbf{5}} \\
+        \#8 & Inbound Forager & 44 (0.37\,s) & 504.2 & 0.96 & \textbf{144.06} & \textcolor{green!60!black}{Approved} & \texttt{4, 6} & \texttt{7} & \texttt{\textbf{5, 10}} \\
+        \bottomrule
+    \end{tabular}%
+    }
+    \vspace{1mm}
+    \parbox{\textwidth}{\footnotesize \textit{Note:} Evaluation on the internal $44\text{--}55\text{ s}$ subsegment (frames $5,281\text{--}6,600$, $120\text{ FPS}$) of the December 2025 test video, with straightness index $S_{\text{str}} = \Delta_{\text{net}} / D_{\text{odo}}$. In the tracker columns, multiple IDs for the same \#~GT denote trajectory fragmentation; repeated IDs between guards (\#1, \#6) and foragers (\#5, \#7, \#8) evidence undue identity transfer (\textit{identity bleeding}).}
+\end{table*}

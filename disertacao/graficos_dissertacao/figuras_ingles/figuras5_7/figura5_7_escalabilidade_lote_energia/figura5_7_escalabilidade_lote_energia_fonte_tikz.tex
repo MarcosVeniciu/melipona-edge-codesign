@@ -1,0 +1,213 @@
+% ==========================================================================
+% ORIGINAL TIKZ SOURCE CODE — figura5_7_escalabilidade_lote_energia
+% This file contains the raw TikZ source code for manual edits or local compilation.
+% ==========================================================================
+% ==========================================================================
+% DATA AUDIT AND FORENSIC TRACEABILITY — SUBSECTION 5.7
+% Title: Figure 5.7: Batch Scalability, Saturation, and Energy Efficiency
+% Primary Audited Sources:
+%   • testes_gpu/stress_gpu/throughput/resultado_throughput_gpu.csv
+%   • testes_raspberry/stress_npu/throughput/metricas_stress_yolo26n_custom_batch1_nivel_3.csv
+%   • testes_raspberry/stress_npu/throughput/metricas_stress_yolo26n_batch1_nivel_3.csv
+%   • testes_raspberry/stress_npu/termico_energia_custom/metricas_stress_yolo26n_custom_batch1_nivel_3.csv
+%   • testes_raspberry/stress_npu/termico_energia_standard/metricas_stress_yolo26n_batch1_nivel_3.csv
+%   • modelos_raspberry/yolo26n_custom_batch1_nivel_3.hef
+%   • modelos_raspberry/yolo26n_batch1_nivel_3.hef
+% 100% dynamically generated via Python scripts and comum.py module.
+% ==========================================================================
+% Requer no preâmbulo: \usetikzlibrary{arrows.meta,patterns}
+\begin{figure*}[htbp]
+    \centering
+    \resizebox{\textwidth}{!}{%
+    \begin{tikzpicture}[
+        x=0.78cm, y=0.90cm,
+        >=Stealth,
+        every node/.style={font=\small}
+    ]
+
+        % ==================================================================
+        % PAINEL (a): Curvas de Escalabilidade de Throughput (GPU e NPU)
+        % ==================================================================
+        \begin{scope}[shift={(0,0)}]
+            % Título Curto do Painel (a)
+            \node[font=\normalsize\bfseries, text=black!90] at (3.0, 6.85) {(a) Inference Throughput};
+
+            % Legenda Painel (a) - Caixa Ampliada (3 linhas x 2 colunas)
+            \draw[fill=white, draw=gray!35, rounded corners=3pt] (-0.90, 4.85) rectangle (9.25, 6.45);
+            
+            % Linha 1: Modelos Convolucionais na GPU (y = 6.12)
+            \draw[very thick, color=teal!85!black] (-0.70, 6.12) -- (-0.25, 6.12);
+            \fill[teal!85!black] (-0.475, 6.12) circle (1.6pt);
+            \node[right, font=\scriptsize] at (-0.20, 6.12) {Cust. GPU (1,217 FPS)};
+
+            \draw[thick, dashed, color=orange!90!black] (4.05, 6.12) -- (4.50, 6.12);
+            \fill[orange!90!black] (4.275 - 0.05, 6.12 - 0.05) rectangle (4.275 + 0.05, 6.12 + 0.05);
+            \node[right, font=\scriptsize] at (4.55, 6.12) {Std. GPU (946 FPS)};
+
+            % Linha 2: Modelos na NPU Hailo-8L (y = 5.65)
+            \draw[ultra thick, color=blue!85!black] (-0.70, 5.65) -- (-0.25, 5.65);
+            \fill[blue!85!black] (-0.475, 5.65) circle (1.8pt);
+            \node[right, font=\scriptsize] at (-0.20, 5.65) {Cust. NPU (480 FPS)};
+
+            \draw[thick, dotted, color=gray!80!black] (4.05, 5.65) -- (4.50, 5.65);
+            \fill[gray!80!black] (4.275, 5.65) circle (1.4pt);
+            \node[right, font=\scriptsize] at (4.55, 5.65) {Std. NPU (80 FPS)};
+
+            % Linha 3: Transformer e Diagnóstico de Memória (y = 5.18)
+            \draw[thick, dash dot, color=purple!85!black] (-0.70, 5.18) -- (-0.25, 5.18);
+            \fill[purple!85!black] (-0.475, 5.18 + 0.07) -- (-0.475 - 0.06, 5.18 - 0.05) -- (-0.475 + 0.06, 5.18 - 0.05) -- cycle;
+            \node[right, font=\scriptsize] at (-0.20, 5.18) {RT-DETR-l GPU (233 FPS)};
+
+            \node[right, font=\scriptsize\bfseries, text=red!80!black] at (4.55, 5.18) {RT-DETR-l Fail ($B \ge 256$)};
+
+            % Grade Horizontal de Throughput (0 a 1400 FPS)
+            \draw[gray!25, very thin] (0, 4.5) -- (6.0, 4.5);
+            \draw[gray!25, very thin] (6.0, 0) -- (6.0, 4.5);
+            \foreach \y/\rot in {0.00/0, 0.64/200, 1.29/400, 1.93/600, 2.57/800, 3.21/{1,000}, 3.86/{1,200}, 4.50/{1,400}} {
+                \draw[gray!25, very thin] (0, \y) -- (6.0, \y);
+                \node[left, font=\footnotesize, text=gray!85] at (-0.08, \y) {\rot};
+            }
+            \foreach \x/\rot in {0.00/1, 0.67/2, 1.33/4, 2.00/8, 2.67/16, 3.33/32, 4.00/64, 4.67/128, 5.33/256, 6.00/512} {
+                \draw[gray!25, very thin] (\x, 0) -- (\x, 4.5);
+                \node[below, font=\footnotesize, text=black!85] at (\x, -0.10) {\rot};
+            }
+
+            % Eixos
+            \draw[->, thick, color=black!85] (0, 0) -- (6.3, 0);
+            \draw[->, thick, color=black!85] (0, 0) -- (0, 4.7);
+
+            % Rótulos dos Eixos
+            \node[below, font=\small\bfseries, text=black!90] at (3.0, -0.60) {Batch Size ($B$)};
+            \node[above, rotate=90, font=\small\bfseries, text=black!90] at (-1.02, 2.25) {Throughput [FPS]};
+
+            % Região de Falha RuntimeError do RT-DETR-l (B >= 256)
+            \fill[red!15, opacity=0.6] (5.33, 0) rectangle (6.0, 4.5);
+            \node[rotate=90, align=center, font=\scriptsize\bfseries, text=red!80!black] at (5.66, 1.50) {RT-DETR-l Fail\\($B \ge 256$)};
+
+            % 1. YOLO26-Custom GPU FP32
+            \draw[very thick, color=teal!85!black] (0.00, 1.86) -- (0.67, 2.80) -- (1.33, 3.78) -- (2.00, 3.91) -- (2.67, 3.44) -- (3.33, 3.31) -- (4.00, 2.96) -- (4.67, 3.00) -- (5.33, 2.98) -- (6.00, 2.83);
+            \foreach \x/\y in {0.00/1.86, 0.67/2.80, 1.33/3.78, 2.00/3.91, 2.67/3.44, 3.33/3.31, 4.00/2.96, 4.67/3.00, 5.33/2.98, 6.00/2.83} {
+                \fill[teal!85!black] (\x, \y) circle (2.0pt);
+            }
+
+            % 2. YOLO26n Standard GPU FP32
+            \draw[thick, dashed, color=orange!90!black] (0.00, 0.86) -- (0.67, 1.50) -- (1.33, 2.36) -- (2.00, 3.04) -- (2.67, 2.90) -- (3.33, 2.83) -- (4.00, 2.56) -- (4.67, 2.55) -- (5.33, 2.49) -- (6.00, 2.36);
+            \foreach \x/\y in {0.00/0.86, 0.67/1.50, 1.33/2.36, 2.00/3.04, 2.67/2.90, 3.33/2.83, 4.00/2.56, 4.67/2.55, 5.33/2.49, 6.00/2.36} {
+                \fill[orange!90!black] (\x - 0.05, \y - 0.05) rectangle (\x + 0.05, \y + 0.05);
+            }
+
+            % 3. RT-DETR-l GPU FP32
+            \draw[thick, dash dot, color=purple!85!black] (0.00, 0.41) -- (0.67, 0.57) -- (1.33, 0.74) -- (2.00, 0.75) -- (2.67, 0.63) -- (3.33, 0.62) -- (4.00, 0.60) -- (4.67, 0.60);
+            \foreach \x/\y in {0.00/0.41, 0.67/0.57, 1.33/0.74, 2.00/0.75, 2.67/0.63, 3.33/0.62, 4.00/0.60, 4.67/0.60} {
+                \fill[purple!85!black] (\x, \y + 0.07) -- (\x - 0.06, \y - 0.05) -- (\x + 0.06, \y - 0.05) -- cycle;
+            }
+
+            % 4. YOLO26-Custom NPU INT8
+            \draw[ultra thick, color=blue!85!black] (0.00, 0.66) -- (2.00, 1.11) -- (2.67, 1.21) -- (3.33, 1.25) -- (3.59, 1.11) -- (3.94, 1.19) -- (4.33, 1.54) -- (4.60, 1.20);
+            \foreach \x/\y in {0.00/0.66, 2.00/1.11, 2.67/1.21, 3.33/1.25, 3.59/1.11, 3.94/1.19, 4.33/1.54, 4.60/1.20} {
+                \fill[blue!85!black] (\x, \y) circle (2.2pt);
+            }
+
+            % 5. YOLO26n Standard NPU INT8
+            \draw[thick, dotted, color=gray!80!black] (0.00, 0.18) -- (2.00, 0.20) -- (2.67, 0.21) -- (3.33, 0.21) -- (3.59, 0.21) -- (3.94, 0.20) -- (4.33, 0.26) -- (4.60, 0.20);
+            \foreach \x/\y in {0.00/0.18, 2.00/0.20, 2.67/0.21, 3.33/0.21, 3.59/0.21, 3.94/0.20, 4.33/0.26, 4.60/0.20} {
+                \fill[gray!80!black] (\x, \y) circle (1.5pt);
+            }
+
+            % Anotações Fenomenológicas
+            \node[align=center, font=\scriptsize\bfseries, text=teal!90!black, fill=white, inner sep=1.5pt, rounded corners=2pt, draw=teal!30] at (2.0, 4.35) {Knee Point\\(1,217 FPS)};
+            \draw[->, thin, color=teal!85!black] (2.0, 4.05) -- (2.0, 3.93);
+
+            \node[align=center, font=\scriptsize\bfseries, text=blue!90!black, fill=white, inner sep=1.5pt, rounded corners=2pt, draw=blue!30] at (3.75, 2.00) {Custom NPU\\(480 FPS, 6$\times$)};
+            \draw[->, thin, color=blue!85!black] (4.0, 1.75) -- (4.32, 1.56);
+        \end{scope}
+
+        % ==================================================================
+        % PAINEL (b): Eficiência Energética e Temperatura na NPU Hailo-8L
+        % ==================================================================
+        \begin{scope}[shift={(0,-8.85)}]
+            % Título Curto do Painel (b)
+            \node[font=\normalsize\bfseries, text=black!90] at (3.0, 6.85) {(b) Efficiency and Temperature};
+
+            % Legenda Painel (b) - Caixa Ampliada (3 linhas x 2 colunas)
+            \draw[fill=white, draw=gray!35, rounded corners=3pt] (-0.90, 4.85) rectangle (9.05, 6.45);
+            
+            % Linha 1: Eficiência Energética (y = 6.12)
+            \draw[very thick, color=teal!85!black] (-0.70, 6.12) -- (-0.25, 6.12);
+            \fill[teal!85!black] (-0.475, 6.12) circle (1.6pt);
+            \node[right, font=\scriptsize] at (-0.20, 6.12) {Cust. NPU (169.6 FPS/W)};
+
+            \draw[thick, dashed, color=orange!90!black] (4.60, 6.12) -- (5.05, 6.12);
+            \fill[orange!90!black] (4.825 - 0.05, 6.12 - 0.05) rectangle (4.825 + 0.05, 6.12 + 0.05);
+            \node[right, font=\scriptsize] at (5.10, 6.12) {Std. NPU (33 FPS/W)};
+
+            % Linha 2: Temperatura Máxima em Estresse Contínuo (y = 5.65)
+            \draw[thick, dash dot, color=red!80!black] (-0.70, 5.65) -- (-0.25, 5.65);
+            \fill[red!80!black] (-0.475, 5.65 + 0.07) -- (-0.475 - 0.06, 5.65 - 0.05) -- (-0.475 + 0.06, 5.65 - 0.05) -- cycle;
+            \node[right, font=\scriptsize, text=red!80!black] at (-0.20, 5.65) {Max NPU Temp. 10 min (43.4--53.0\,$^\circ$C)};
+
+            % Linha 3: Teto de Segurança e Margem (y = 5.18)
+            \draw[thick, dashed, color=red!50] (-0.70, 5.18) -- (-0.25, 5.18);
+            \node[right, font=\scriptsize, text=red!70!black] at (-0.20, 5.18) {Throttling Cap ($80\,^\circ\text{C}$)};
+
+            \node[right, font=\scriptsize\bfseries, text=teal!85!black] at (5.10, 5.18) {Margin $\ge 27.0\,^\circ\text{C}$};
+
+            % Grade Horizontal Primária: Eficiência (0 a 200 FPS/Watt) e Eixo Térmico (30 a 85 °C)
+            \draw[gray!25, very thin] (0, 4.5) -- (6.0, 4.5);
+            \foreach \y/\rot in {0.00/0, 1.125/50, 2.25/100, 3.375/150, 4.50/200} {
+                \draw[gray!25, very thin] (0, \y) -- (6.0, \y);
+                \node[left, font=\footnotesize, text=gray!85] at (-0.08, \y) {\rot};
+            }
+            
+            % Graduação do Eixo Secundário (30 a 85 °C) com 80 °C em y = 4.09
+            \foreach \y/\trot in {0.00/30, 0.82/40, 1.64/50, 2.45/60, 3.27/70, 4.09/80} {
+                \draw[red!40, thin] (5.9, \y) -- (6.0, \y);
+                \node[right, font=\footnotesize, text=red!80!black] at (6.08, \y) {$\trot\,^\circ\text{C}$};
+            }
+
+            \foreach \x/\rot in {0.00/1, 0.86/8, 1.71/16, 2.57/32, 3.43/42, 4.29/60, 5.14/90, 6.00/120} {
+                \draw[gray!25, very thin] (\x, 0) -- (\x, 4.5);
+                \node[below, font=\footnotesize, text=black!85] at (\x, -0.10) {\rot};
+            }
+
+            % Eixos
+            \draw[->, thick, color=black!85] (0, 0) -- (6.3, 0);
+            \draw[->, thick, color=black!85] (0, 0) -- (0, 4.7);
+            \draw[->, thick, color=red!80!black] (6.0, 0) -- (6.0, 4.7);
+
+            % Rótulos dos Eixos
+            \node[below, font=\small\bfseries, text=black!90] at (3.0, -0.60) {Batch Size ($B$)};
+            \node[above, rotate=90, font=\small\bfseries, text=black!90] at (-0.95, 2.25) {Efficiency [FPS/Watt]};
+            \node[above, rotate=-90, font=\small\bfseries, text=red!80!black] at (6.95, 2.25) {NPU Temperature [$^\circ$C]};
+
+            % Linha Teto Térmico de Throttling (geometricamente em 80 °C -> y = 4.09)
+            \draw[thick, dashed, color=red!45] (0, 4.09) -- (6.0, 4.09);
+
+            % 1. Eficiência Energética YOLO26-Custom
+            \draw[very thick, color=teal!85!black] (0.00, 1.64) -- (0.86, 2.63) -- (1.71, 2.45) -- (2.57, 2.86) -- (3.43, 2.05) -- (4.29, 2.59) -- (5.14, 3.82) -- (6.00, 2.56);
+            \foreach \x/\y in {0.00/1.64, 0.86/2.63, 1.71/2.45, 2.57/2.86, 3.43/2.05, 4.29/2.59, 5.14/3.82, 6.00/2.56} {
+                \fill[teal!85!black] (\x, \y) circle (2.0pt);
+            }
+
+            % 2. Eficiência Energética YOLO26n Standard
+            \draw[thick, dashed, color=orange!90!black] (0.00, 0.51) -- (0.86, 0.45) -- (1.71, 0.49) -- (2.57, 0.51) -- (3.43, 0.52) -- (4.29, 0.47) -- (5.14, 0.74) -- (6.00, 0.56);
+            \foreach \x/\y in {0.00/0.51, 0.86/0.45, 1.71/0.49, 2.57/0.51, 3.43/0.52, 4.29/0.47, 5.14/0.74, 6.00/0.56} {
+                \fill[orange!90!black] (\x - 0.05, \y - 0.05) rectangle (\x + 0.05, \y + 0.05);
+            }
+
+            % 3. Temperatura Máxima NPU Hailo-8L
+            \draw[thick, dash dot, color=red!80!black] (0.00, 1.10) -- (1.71, 1.77) -- (2.57, 1.79) -- (4.29, 1.88) -- (6.00, 1.87);
+            \foreach \x/\y in {0.00/1.10, 1.71/1.77, 2.57/1.79, 4.29/1.88, 6.00/1.87} {
+                \fill[red!80!black] (\x, \y + 0.07) -- (\x - 0.06, \y - 0.05) -- (\x + 0.06, \y - 0.05) -- cycle;
+            }
+
+            % Anotação de Pico de Eficiência
+            \node[align=center, font=\scriptsize\bfseries, text=teal!90!black, fill=white, inner sep=1.5pt, rounded corners=2pt, draw=teal!30] (effpeak) at (2.65, 3.56) {Efficiency Peak\\(169.6 FPS/W)};
+            \draw[->, thin, color=teal!85!black] (effpeak.east) -- (5.06, 3.81);
+        \end{scope}
+
+    \end{tikzpicture}%
+    }
+    \caption[Batch size scalability and physical telemetry]{Scalability and physical telemetry: (a) throughput by batch size ($B$) on the RTX 5090 GPU and Hailo-8L NPU; (b) energy efficiency (FPS/W) and maximum NPU temperature under $10$-min continuous stress.}
+    \label{fig:escalabilidade_lote_energia}
+\end{figure*}

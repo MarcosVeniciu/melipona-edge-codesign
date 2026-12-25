@@ -1,0 +1,62 @@
+# ==============================================================================
+# Bateria de Avaliação MOTA e Contagem de Fluxo para o Artigo
+# Modelos: YOLO26n, YOLO26x, YOLO-Custom (28082026) e RT-DETR-L (Dataset V19)
+# Vídeo de Teste: Dezembro 120 FPS (2025_12_12_h14_M59_S50_120FPS.mp4)
+# Tracker: ByteTrack 120 FPS
+# ==============================================================================
+
+output_dir: "./resultados_mota_artigo"
+save_video: true
+device: "cuda:0"
+
+# Configurações de Recorte ROI e Contagem de Fluxo de Abelhas
+roi: "200,0"                      # Recorte 720x720 a partir de (x0=200, y0=0)
+area_entrada: "413,413,551,551"  # Coordenadas no vídeo original 1280x720 (x1, y1, x2, y2)
+min_deslocamento: 30.0            # Deslocamento mínimo em pixels (reduzido de 100.0 para 30.0 para evitar descarte indevido)
+
+# Modo Sem SAHI: processa o recorte 720x720 inteiro diretamente (1 inferência por frame)
+slice_height: 720
+slice_width: 720
+overlap_height_ratio: 0.0
+overlap_width_ratio: 0.0
+
+testes:
+  # ------------------------------------------------------------------------------
+  # 1. YOLO26n (Dataset V19) - 120 FPS Dezembro
+  # ------------------------------------------------------------------------------
+  - nome: "yolo26n_120fps_dezembro"
+    model_path: "Modelos/dataset_v19/yolo26n/treino_normal/2026-09-25-H05-M02/weights/best.pt"
+    tracker_config: "tracker_configs/dezembro/120FPS/2026-07-28-H08-M37/bytetrack_120FPS_dezembro.yaml"
+    test_dir: "mota_videos/dezembro/test/120FPS"
+    batch: 64
+    save_video: true
+
+  # ------------------------------------------------------------------------------
+  # 2. YOLO26x (Dataset V19) - 120 FPS Dezembro
+  # ------------------------------------------------------------------------------
+  - nome: "yolo26x_120fps_dezembro"
+    model_path: "Modelos/dataset_v19/yolo26x/treino_normal/2026-09-25-H05-M10/weights/best.pt"
+    tracker_config: "tracker_configs/dezembro/120FPS/2026-07-28-H08-M37/bytetrack_120FPS_dezembro.yaml"
+    test_dir: "mota_videos/dezembro/test/120FPS"
+    batch: 32
+    save_video: true
+
+  # ------------------------------------------------------------------------------
+  # 3. YOLO26n Custom (Dataset V19) - 120 FPS Dezembro
+  # ------------------------------------------------------------------------------
+  - nome: "yolo26n_custom_120fps_dezembro"
+    model_path: "Modelos/dataset_v19/yolo26n_custon_28082026/treino_normal/2026-09-25-H05-M35/weights/best.pt"
+    tracker_config: "tracker_configs/dezembro/120FPS/2026-07-28-H08-M37/bytetrack_120FPS_dezembro.yaml"
+    test_dir: "mota_videos/dezembro/test/120FPS"
+    batch: 64
+    save_video: true
+
+  # ------------------------------------------------------------------------------
+  # 4. RT-DETR-L (Dataset V19) - 120 FPS Dezembro
+  # ------------------------------------------------------------------------------
+  - nome: "rtdetr_l_120fps_dezembro"
+    model_path: "Modelos/dataset_v19/rtdetr-l/treino_normal/2026-09-25-H04-M39/weights/best.pt"
+    tracker_config: "tracker_configs/dezembro/120FPS/2026-07-28-H08-M37/bytetrack_120FPS_dezembro.yaml"
+    test_dir: "mota_videos/dezembro/test/120FPS"
+    batch: 32
+    save_video: true

@@ -1,0 +1,87 @@
+# ==============================================================================
+# Bateria de Auditoria Forense de Detecção e Rastreamento (.hef) na Raspberry Pi 5
+# Módulo: src/auditorias
+# Vídeos de Teste: 
+#   - Dezembro (120 FPS): 2025_12_12_h14_M59_S50_120FPS.mp4 (Entrada: 413,413,551,551 | ROI: 200,0)
+#   - Março (120 FPS): 12h00_Sol_a_Pino_120fps.mp4 (Entrada: 240,303,366,376 | ROI: 200,0)
+# Tracker: ByteTrack Otimizado (bytetrack_120fps.yaml)
+# Diagnósticos: Vídeo anotado, Slow-motion por GT ID, Gráficos HTML e Recortes de Falhas
+# ==============================================================================
+
+output_dir: "./disertacao/testes_raspberry"
+diretorio_exato: true
+device: "hailo"
+
+# Configuração Global Padrão de Tracker e Análise de Fluxo
+tracker_config: "disertacao/baterias_hef/tracker_config/bytetrack_120fps.yaml"
+min_deslocamento: 30.0            # Deslocamento euclidiano mínimo (px)
+
+# Filtragem Estática e Comportamental (Método de Dispersão Espacial)
+metodo_estatico: "dispersao"      # 'dispersao' (raio RMS do track)
+min_raio_dispersao: 15.0          # Limiar de raio RMS (px)
+comparar_metodos: true            # Exporta comparativo tabular das 3 abordagens (Euclidiano, Retidão, Dispersão)
+
+# Fatiamento Direto (1 inferência por frame na janela de 720x720)
+slice_height: 720
+slice_width: 720
+overlap_h: 0.0
+overlap_w: 0.0
+
+# Limiares Forenses de Auditoria
+conf_audit: 0.01                 # Inferência em ultra-baixa confiança para auditar predições fracas
+iou_nms: 0.50                    # Deduplicação NMS intra-frame
+iou_match: 0.30                  # Matching Húngaro Predição ↔ Ground Truth
+
+# Diagnósticos Visuais, Vídeos e Gráficos Interativos
+salvar_video: false              # Desativado para economizar disco (evita arquivo full ~56MB)
+slow_motion: 12.0                # 1/12x de velocidade (120 FPS gravado a 10 FPS)
+mostrar_gt: true                 # Caixas do GT em verde limão no vídeo
+salvar_videos_id: true           # Clipes isolados por GT ID individual
+margem_video_id: 30              # Margem de frames antes/depois do ciclo de vida
+salvar_frames_falha: true        # PNGs anotados com zoom 3x nos momentos de miss/baixa confiança
+gerar_graficos_html: true        # Gráficos interativos Plotly HTML com telemetria por ID
+
+testes:
+  # ==============================================================================
+  # 1. YOLO26n Standard Multi-Scale (122 camadas, 2.38M params, 5.2 GFLOPs) - Dezembro 120 FPS
+  # ==============================================================================
+  - nome: "yolo26n_standard/auditoria/dezembro_120fps"
+    model_path: "disertacao/modelos_raspberry/yolo26n_batch1_nivel_3.hef"
+    video_dir: "mota_videos/dezembro/test/120FPS"
+    roi: "200,0"                      # Recorte 720x720 centrado no orifício de entrada
+    area_entrada: "413,413,551,551"  # Orifício de entrada de Dezembro no vídeo 1280x720
+    batch_size: 1
+    gops: 5.2
+
+  # ==============================================================================
+  # 2. YOLO26-Custom P3-Only Single-Scale (36 camadas, 109K params, 1.9 GFLOPs) - Dezembro 120 FPS
+  # ==============================================================================
+  - nome: "yolo26n_custom/auditoria/dezembro_120fps"
+    model_path: "disertacao/modelos_raspberry/yolo26n_custom_batch1_nivel_3.hef"
+    video_dir: "mota_videos/dezembro/test/120FPS"
+    roi: "200,0"                      # Recorte 720x720 centrado no orifício de entrada
+    area_entrada: "413,413,551,551"  # Orifício de entrada de Dezembro no vídeo 1280x720
+    batch_size: 1
+    gops: 1.9
+
+  # ==============================================================================
+  # 3. YOLO26n Standard Multi-Scale (122 camadas, 2.38M params, 5.2 GFLOPs) - Março 120 FPS
+  # ==============================================================================
+  - nome: "yolo26n_standard/auditoria/marco_120fps"
+    model_path: "disertacao/modelos_raspberry/yolo26n_batch1_nivel_3.hef"
+    video_dir: "mota_videos/marco/test/120FPS/12h00_Sol_a_Pino_120fps"
+    roi: "200,0"                      # Recorte 720x720 centrado na colmeia
+    area_entrada: "240,303,366,376"  # Orifício de entrada de Março 12h no vídeo 1280x720
+    batch_size: 1
+    gops: 5.2
+
+  # ==============================================================================
+  # 4. YOLO26-Custom P3-Only Single-Scale (36 camadas, 109K params, 1.9 GFLOPs) - Março 120 FPS
+  # ==============================================================================
+  - nome: "yolo26n_custom/auditoria/marco_120fps"
+    model_path: "disertacao/modelos_raspberry/yolo26n_custom_batch1_nivel_3.hef"
+    video_dir: "mota_videos/marco/test/120FPS/12h00_Sol_a_Pino_120fps"
+    roi: "200,0"                      # Recorte 720x720 centrado na colmeia
+    area_entrada: "240,303,366,376"  # Orifício de entrada de Março 12h no vídeo 1280x720
+    batch_size: 1
+    gops: 1.9

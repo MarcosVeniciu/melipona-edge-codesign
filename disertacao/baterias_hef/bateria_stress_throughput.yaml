@@ -1,0 +1,31 @@
+# ==============================================================================
+# Bateria Oficial de Teste de Estresse 1: Throughput e Escala de Lote (Hailo-8L)
+# Módulo: src/teste_stress_NPU
+# Objetivo: Medir a curva de saturação de Throughput (FPS) e Latência de Lote 1 a 120
+# ==============================================================================
+
+output_dir: "./disertacao/testes_raspberry/stress_npu/throughput"
+images_dir: "Datasets/em_treino/valid/images"
+frames_per_batch: 300
+
+# Temperatura de Segurança de Hardware (Thermal Cutoff / Fail-Safe):
+# Interrompe o ensaio imediatamente caso a NPU Hailo ou CPU SoC atinja 80.0°C para proteger o hardware.
+temperatura_seguranca_c: 80.0
+
+# Faixa completa de avaliação de lotes (mínimo 1, máximo 120)
+batches: [1, 8, 16, 32, 42, 60, 90, 120]
+
+modelos:
+  # ==============================================================================
+  # 1. YOLO26-Custom P3-Only (36 camadas, 1.9 GFLOPs - Síntese em Contexto Único)
+  # ==============================================================================
+  - nome: "yolo26n_custom_p3_only"
+    model_path: "disertacao/modelos_raspberry/yolo26n_custom_batch1_nivel_3.hef"
+    batches: [1, 8, 16, 32, 42, 60, 90, 120]
+
+  # ==============================================================================
+  # 2. YOLO26n Standard Multi-Scale (122 camadas, 5.2 GFLOPs - Saídas Desacopladas)
+  # ==============================================================================
+  - nome: "yolo26n_standard_multiscale"
+    model_path: "disertacao/modelos_raspberry/yolo26n_batch1_nivel_3.hef"
+    batches: [1, 8, 16, 32, 42, 60, 90, 120]

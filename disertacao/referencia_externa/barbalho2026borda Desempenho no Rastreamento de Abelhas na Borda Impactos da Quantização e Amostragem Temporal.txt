@@ -1,0 +1,286 @@
+Titulo: Desempenho no Rastreamento de Abelhas na Borda Impactos da Quantização e Amostragem Temporal
+\begin{abstract}
+O monitoramento não invasivo da abelha ameaçada \textit{Melipona capixaba} gera bioindicadores vitais. Como a dependência de nuvem inviabiliza a operação rural, este artigo propõe uma Prova de Conceito para Rastreamento de Múltiplos Objetos (MOT) na borda (Edge AI) usando Raspberry Pi 5 e NPU Hailo-8L. Avalia-se o desempenho da arquitetura YOLO26n com ByteTrack sob restrições severas de hardware. A análise revela gargalos críticos: a quantização INT8 prejudica a detecção de micro-alvos (como a carga de pólen), e o alto custo computacional do fatiamento de imagens (SAHI) na CPU limita a vazão a 10 quadros por segundo, arruinando a predição temporal. Para viabilizar a implantação autônoma, demonstra-se que a inferência em resolução nativa sem fatiamento recupera a vazão operacional (25 FPS). Ademais, o colapso por mudanças de iluminação (deriva de domínio) é mitigado ao injetar apenas 4% de imagens estáticas de fundo no treinamento, estabilizando as métricas sem re-rotulação manual exaustiva.
+\end{abstract}
+\begin{IEEEkeywords}
+Visão Computacional, Computação de Borda, Rastreamento de Múltiplos Objetos, YOLO, Melipona capixaba.
+\end{IEEEkeywords}
+
+\begin{table*}[htbp]
+\caption{Comparativo entre os trabalhos da literatura e o método proposto quanto ao uso de NPUs, suporte a métricas temporais de rastreamento (MOT) e mitigação de \textit{domain drift}.}
+\label{tab:trabalhos_relacionados}
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X c c}
+\toprule
+\textbf{Trabalho / Referência} & \textbf{Espécie Alvo} & \textbf{Plataforma de Hardware} & \textbf{Tipo de Tarefa} & \textbf{Avaliação de Hardware} & \textbf{Métricas MOT} & \textbf{Domain Drift} \
+\midrule
+Silva et al. \cite{silva2023} & \textit{Apis mellifera} & Servidor Central & Detecção/Contagem & Não ($mAP$, $FPS$) & Não & Não \
+Lei et al. \cite{lei2024} & \textit{Apis mellifera} & Workstation GPU & Rastreamento (MOT) & Não ($mAP$, Contagem) & Não & Não \
+Shin et al. \cite{shin2026} & \textit{Apis mellifera} & RPi 5 + AI HAT+ (Hailo-8L) & Detecção Estática (Favos) & Eficiência de \textit{Slicing} & Não & Não \
+IEEE Bee/Wasp \cite{ieee_wasp2026} & Vespas / \textit{Apis} & RPi 5 + Hailo-8 & Detecção e Acionamento & \textit{Throughput} de Atuação & Não & Não \
+Rey et al. \cite{rey2025} & Objetos Genéricos & RPi 5 / Jetson Orin NX & Detecção de Objetos & $FPS$, Energia e INT8 & Não & Não \
+Barbalho et al. \cite{barbalho2024} & \textit{Melipona capixaba} & Raspberry Pi 4/5 (CPU ARM) & Coleta e Detecção CPU & Latência em CPU ARM & Não ($mAP$) & Não \
+\textbf{Este Trabalho} & \textbf{\textit{Melipona capixaba}} & \textbf{RPi 5 + AI HAT+ vs. GPU} & \textbf{Rastreamento (MOT)} & \textbf{Quantização INT8 / NPU} & \textbf{Sim} & \textbf{Sim} \
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\section{Introdução}
+O monitoramento não invasivo da \textit{Melipona capixaba} fornece bioindicadores vitais para a conservação da biodiversidade \cite{nogueira2014, odemer2021}. Contudo, automatizar esse acompanhamento via Rastreamento de Múltiplos Objetos (MOT) esbarra em desafios práticos da biologia da espécie: movimentação imprevisível e aglomerações na entrada do ninho sob iluminação variável, gerando oclusões severas \cite{lei2024, sledevic2024, zhang2022}.
+Embora arquiteturas em nuvem (GPU) entreguem alta precisão \cite{barbalho2024, silva2023}, a dependência de conectividade de banda larga inviabiliza a operação em zonas rurais. A transição para a Computação de Borda (\textit{Edge Computing}) \cite{dsouza2023, rey2025} contorna esse gargalo, mas impõe restrições rigorosas de hardware. A quantização de modelos para 8 bits (INT8) e a consequente limitação na taxa de quadros (\textit{framerate}) afetam a consistência temporal das trajetórias quando comparadas ao processamento original em ponto flutuante (FP16/FP32) \cite{rey2025, luiten2021}. Paralelamente, a operação contínua sofre com a deriva de domínio (\textit{domain drift}): mudanças sazonais de iluminação e desgaste do cenário alteram a distribuição visual dos dados, elevando consideravelmente as perdas e trocas de identidade (\textit{ID Switches}) \cite{zhang2022, liang2022} e exigindo adaptações eficientes de domínio \cite{figueiredo2024}.
+Diferente de trabalhos anteriores restritos à aquisição passiva de dados locais \cite{barbalho2024}, este artigo investiga a viabilidade da inferência autônoma e contínua diretamente na borda. Utiliza-se um Raspberry Pi 5 acoplado à NPU \textit{Raspberry Pi AI HAT+} (Hailo-8L, 13 TOPS) em contraposição a uma infraestrutura de referência (NVIDIA RTX 5090). O estudo integra as arquiteturas YOLO11n e YOLO26n ao rastreador ByteTrack \cite{zhang2022} para mensurar os impactos da quantização INT8 (via \textit{Hailo AI Software Suite} v2025-10 e \textit{TensorRT}), da variação temporal (30--60 FPS) e do fatiamento espacial da imagem (\textit{Slicing Aided Hyper Inference} - SAHI).
+As principais contribuições deste trabalho incluem: (i) a quantificação dos \textit{trade-offs} de latência, precisão espacial e consistência temporal (MOTA, IDF1) entre NPU (INT8) e GPU (FP32/FP16/INT8); (ii) a validação de estratégias de mitigação de \textit{domain drift} sazonal (dezembro a março) via \textit{fine-tuning} com a injeção mínima (4%) de imagens de background do novo domínio; e (iii) a análise das restrições práticas do rastreamento embarcado, avaliando a viabilidade técnica do SAHI sob aceleração restrita de tempo real.
+\section{Trabalhos Relacionados}
+\label{sec:relacionados}
+\subsection{Monitoramento e Rastreamento de Insetos via Visão Computacional}
+A visão computacional na apicultura concentra-se majoritariamente na espécie \textit{Apis mellifera}. Para estimar o fluxo na colmeia, Lei et al. \cite{lei2024} integraram YOLOv8 e ByteTrack \cite{zhang2022} na contagem de espécimes, enquanto Silva et al. \cite{silva2023} e Sledevič et al. \cite{sledevic2024} empregaram modelos YOLO e pontos-chave para análise de tráfego. Tais soluções priorizam insetos grandes e focam na precisão espacial em quadros individuais ($mAP$). O monitoramento da espécie nativa \textit{Melipona capixaba} impõe restrições severas devido à menor dimensão corporal, voo acelerado e oclusões frequentes. Para esse cenário, Barbalho et al. \cite{barbalho2024} evidenciaram que a execução embarcada exclusiva em CPU ARM gera limitações de latência impraticáveis para o Rastreamento de Múltiplos Objetos (MOT).
+Em inspeções sanitárias, Shin et al. \cite{shin2026} utilizaram modelos YOLO para detectar ácaros e malformações via fatiamento de imagens (\textit{tiling}). O método exige a remoção manual dos favos, configurando uma análise estática e invasiva que não atende aos requisitos de monitoramento temporal contínuo no ninho.
+\subsection{Processamento de Modelos YOLO em Computação de Borda}
+A inferência na borda (\textit{Edge AI}) elimina a dependência de nuvem, mas esbarra nas restrições térmicas e de hardware de plataformas ARM. Estratégias convencionais adotam compiladores otimizados (como o \textit{framework} NCNN) ou reduzem a resolução de entrada, o que degrada drasticamente a detecção de pequenos objetos.
+A adoção de Unidades de Processamento Neural (NPUs) via PCIe mitigou esse gargalo. Trabalhos recentes acoplaram o Raspberry Pi 5 ao acelerador Hailo-8 para detecção de vespas predadoras \cite{ieee_wasp2026}. Nessa aplicação, a abelha atua apenas como filtro de exclusão (\textit{gating}) para acionar atuadores físicos, lidando com alvos grandes e minimizando falhas de quantização.
+Na análise de arquiteturas embarcadas, Rey et al. \cite{rey2025} avaliaram latência, consumo energético e $FPS$ de modelos YOLO sob Quantização Pós-Treinamento (PTQ) em INT8. Contudo, a validação de acurácia restringiu-se a métricas espaciais estáticas ($mAP$). A literatura atual carece de análises quantitativas sobre como a compressão INT8 e a variação da amostragem temporal ($30\ FPS$ vs. $60\ FPS$) afetam as métricas estruturais do MOT (como $HOTA$ \cite{luiten2021}, $MOTA$, $IDF1$ e $ID\ Switches$), especialmente sob os efeitos contínuos da deriva temporal de domínio (\textit{Domain Drift}).
+\subsection{Síntese das Lacunas da Literatura}
+As abordagens analisadas na literatura evidenciam a ausência de avaliações de métricas temporais de rastreamento sob deriva de domínio em aceleradores de borda (Tabela~\ref{tab:trabalhos_relacionados}).
+\section{Metodologia}
+\subsection{Conjunto de Dados, Fatiamento SAHI e Amostragem}
+Para evitar o vazamento de informação espaço-temporal \cite{figueiredo2024}, o \textbf{Dataset V15} foi particionado sequencialmente em subconjuntos delimitados por janelas de isolamento (\textit{gaps}): treinamento entre 11/12 (15h00) e 12/12 (09h59), validação das 10h30 às 13h30 (\textit{gap} de 31 min) e teste a partir das 14h59 (\textit{gap} de 1h30min). Para mitigar a deriva ambiental (\textit{background shift}) \cite{liang2022}, foram adicionadas 4% de imagens de fundo puro (coletadas em 06/03/2026) nos conjuntos de treino e validação. Adicionalmente, aplicou-se o fatiamento adaptativo SAHI \cite{akyon2022} (sobreposição de 30% e retenção de área remanescente $\ge 80%$) para preservar a resolução das cargas corbiculares (Tabelas~\ref{tab:dataset_classes} e~\ref{tab:dataset_horarios}).
+O \textit{ground truth} foi anotado via CVAT.ai \cite{cvat2023}. No conjunto estático, as instâncias (\textit{bee} e \textit{pollen}) receberam \textit{bounding boxes} manuais ajustadas aos limites dos objetos para minimizar ruídos nas bordas. Nas sequências de vídeo (Dezembro e Março), a anotação ocorreu por interpolação entre quadros-chave (\textit{tracklets}), mantendo um $ID$ temporal único por indivíduo para fundamentar o cálculo das métricas de rastreamento ($HOTA$, $MOTA$, $IDF1$ e $IDSW$).
+\begin{table}[htbp]
+\caption{Distribuição de classes e imagens no subconjunto de validação do Dataset V15.}
+\label{tab:dataset_classes}
+\centering
+\small
+\setlength{\tabcolsep}{8pt}
+\begin{tabular}{lccc}
+\toprule
+\textbf{Classe / Elemento} & \textbf{ID} & \textbf{Objetos} & \textbf{Imagens} \
+\midrule
+Abelha (\textit{bee})   & 0 & 2.161 & 1.800 \
+Pólen (\textit{pollen}) & 1 & 211   & 211   \
+Fundo Puro (\textit{bg}) & — & —     & 204   \
+\midrule
+\textbf{Total Geral}    & — & \textbf{2.372} & \textbf{2.004} \
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{table}[htbp]
+\caption{Distribuição horária das amostras no subconjunto de validação.}
+\label{tab:dataset_horarios}
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\columnwidth}{c >{\centering\arraybackslash}X >{\centering\arraybackslash}X c}
+\toprule
+\textbf{Horário} & \textbf{Com Objetos (IMG)} & \textbf{Fundo Puro (BG)} & \textbf{Total Imagens} \
+\midrule
+07h00 & 0   & 84 & 84  \
+10h00 & 376 & 30 & 406 \
+11h00 & 480 & 30 & 510 \
+12h00 & 480 & 30 & 510 \
+13h00 & 464 & 30 & 494 \
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Otimização do Detector YOLO26n}
+Adotou-se a arquitetura \textbf{YOLO26n} \cite{ultralytics2026} pela viabilidade de processamento em hardware restrito. Para evitar a indução de vieses anatômicos e ambientais (como fusões anômalas ou inserção de abelhas em fundos irreais), técnicas genéricas de aumento de dados foram desativadas (\texttt{copy_paste=0.0}, \texttt{mixup=0.0} e \texttt{flipud=0.0}). Empregou-se apenas o \texttt{close_mosaic=10} para estabilizar a convergência nas épocas finais.
+Para contornar o desbalanceamento severo ($\sim$10:1 entre abelhas e pólen), configurou-se o peso de frequência inversa (\texttt{cls_pw=1.0}) e elevou-se a perda de classificação (\texttt{cls=1.5}) utilizando o otimizador \texttt{AdamW}. Os hiperparâmetros foram ajustados via Ray Tune \cite{liaw2018} por meio de 100 ensaios (\textit{trials}) de busca Bayesiana, com limite de 50 épocas, \textit{early stopping} de 20% e alocação de 0,2 GPU por ensaio, resultando na seleção da configuração otimizada no Ensaio 4 (Tabela~\ref{tab:search_space}).
+\begin{table}[htbp]
+\caption{Espaço de busca configurado e hiperparâmetros otimizados.}
+\label{tab:search_space}
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\columnwidth}{>{\raggedright\arraybackslash}X c c}
+\toprule
+\textbf{Hiperparâmetro} & \textbf{Intervalo de Busca} & \textbf{Valor (Trial 4)} \
+\midrule
+Taxa de Aprendizado & $[10^{-5}, 10^{-2}]$ & 0,002919 \
+Decaimento de Pesos & $[10^{-4}, 10^{-2}]$ & 0,007873 \
+Rotação & $0^\circ \text{ a } 45^\circ$ & $9,555^\circ$ \
+Translação & $0 \text{ a } 0,15$ & 0,0684 \
+Escala & $0,1 \text{ a } 0,6$ & 0,2461 \
+Cisalhamento & $0 \text{ a } 5$ & 1,8318 \
+Perspectiva & $0 \text{ a } 0,001$ & 0,000139 \
+Mosaico  & $0 \text{ a } 0,4$ & 0,2447 \
+Apagamento Aleatório & $0 \text{ a } 0,5$ & 0,0909 \
+Tonalidade HSV  & $0 \text{ a } 0,02$ & 0,0061 \
+Saturação HSV  & $0 \text{ a } 0,3$ & 0,1574 \
+Brilho HSV  & $0 \text{ a } 0,3$ & 0,1296 \
+Espelhamento Horizontal & $0 \text{ a } 0,5$ & 0,0917 \
+\bottomrule
+\multicolumn{3}{l}{\scriptsize *Amostragem log-uniforme. Demais utilizam amostragem uniforme.}
+\end{tabularx}
+\end{table}
+\subsection{Otimização Temporal do Rastreador ByteTrack}
+A manutenção de identidades baseou-se no ByteTrack \cite{zhang2022}, avaliado em 42 vídeos sob seis \textit{framerates} (30--120 FPS), abrangendo cenários de iluminação padrão (Dez/2025) e dinâmica com penumbra (Mar/2026).
+Executaram-se 300 \textit{trials} (\texttt{gp_minimize}) sobre seis hiperparâmetros. Para evitar que o desempenho em alta iluminação mascarasse baixas taxas de detecção em cenários de penumbra, avaliou-se cada vídeo $i$ pela formulação $\text{Score}i = \max(0, \text{HOTA}i + \text{MOTA}i)$, anulando resultados de $MOTA$ negativo. A otimização procurou maximizar a estabilidade através do escore robusto $\text{Score}{\text{Robusto}} = \mu{\text{Score}} - \sigma{\text{Score}}$, em que $\mu$ e $\sigma$ são a média e o desvio padrão inter-horários para um mesmo FPS, favorecendo configurações de baixa variância temporal.
+\subsection{Ambiente Embarcado e Métricas}
+O nó de borda compreendeu um Raspberry Pi 5 acoplado à NPU Hailo-8L (\textit{AI HAT+}, 13 TOPS). A inferência operou prioritariamente na resolução de $640 \times 640$ pixels, avaliando-se também a resolução nativa ($1280 \times 720$) para a caracterização de gargalos de vazão.
+\paragraph{Implantação e Execução na NPU}
+O modelo de rastreamento foi compilado no formato proprietário \texttt{.hef} via \textit{Hailo Dataflow Compiler}, requisito para aceleração de inferência na NPU Hailo-8L. O pipeline de execução na borda foi desenvolvido em Python com a biblioteca \textit{hailo_platform}, responsável pelo gerenciamento de memória, comunicação via barramento PCIe e fluxo de tensores de entrada e saída do acelerador.
+\paragraph{Métricas Formais}
+A avaliação do sistema combinou métricas estáticas de detecção (\textit{Recall}, $F_1$, $mAP_{50}$ e $mAP_{50-95}$ via IoU no padrão COCO) e métricas temporais de rastreamento ($HOTA$ \cite{luiten2021}, $MOTA$, $IDF1$, Falsos Positivos, Falsos Negativos e Trocas de Identidade -- $IDSW$).
+\section{Resultados e Discussões}
+\subsection{Avaliação Estática de Detecção e Quantização do Modelo}
+\label{subsec:avaliacao_estatica}
+A Quantização Pós-Treinamento (PTQ) foi avaliada nas arquiteturas YOLO11n e YOLO26n utilizando o subconjunto de validação do Dataset V15 (câmera fixa, dezembro) acrescido de 4% de amostras de fundo de março.
+Na classe \textit{bee} (Tabela~\ref{tab:metricas_estaticas_detec}), a quantização INT8 em GPU via TensorRT manteve o $mAP_{50}$ com redução marginal de $0{,}011$ no YOLO26n. Na NPU Hailo-8L (\texttt{.hef}), o $mAP_{50}$ do YOLO26n reduziu para $0{,}763$, mantendo $F_1$-Score de $0{,}717$, nível suficiente para a localização primária dos insetos.
+\begin{table}[htbp]
+\caption{Comparativo estático de detecção entre os modelos YOLO11n e YOLO26n em diferentes formatos e precisões de inferência para a classe \textit{bee} (Subconjunto de validação do Dataset V15).}
+\label{tab:metricas_estaticas_detec}
+\centering
+\small
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabularx}{\columnwidth}{l >{\raggedright\arraybackslash}X cccc}
+\toprule
+\textbf{Modelo} & \textbf{Engine / Formato} & \textbf{Prec.} & \textbf{$mAP_{50}$} & \textbf{$mAP_{50-95}$} & \textbf{$F_1$} \
+\midrule
+\multirow{4}{}{YOLO11n}
+& TensorRT (FP32) & 0,961 & 0,970 & 0,603 & 0,962 \
+& TensorRT (FP16) & 0,961 & 0,970 & 0,602 & 0,962 \
+& TensorRT (INT8) & 0,932 & 0,967 & 0,586 & 0,949 \
+& Hailo-8L (INT8) & —     & —     & —     & —     \
+\midrule
+\multirow{4}{}{YOLO26n}
+& TensorRT (FP32) & 0,946 & 0,950 & 0,597 & 0,942 \
+& TensorRT (FP16) & 0,944 & 0,950 & 0,596 & 0,943 \
+& TensorRT (INT8) & 0,945 & 0,939 & 0,577 & 0,944 \
+& Hailo-8L (INT8) & 0,630 & 0,763 & 0,366 & 0,717 \
+\bottomrule
+\end{tabularx}
+\end{table}
+Para a classe \textit{pollen} (Figura~\ref{fig:pollen_comparativo}), a conversão para INT8 na NPU reduziu o $mAP_{50}$ tanto sob fatiamento adaptativo (SAHI em $640 \times 640$) quanto em resolução nativa ($1280 \times 720$). A perda de precisão decorre da atenuação de atributos espaciais de alta frequência durante a quantização de alvos com reduzida densidade de pixels, limitando a identificação da carga corbicular.
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\columnwidth]{imagens/pollen_comparativo_map50.png}
+\caption{Comparativo do $mAP_{50}$ para a classe \textit{pollen} entre o fatiamento adaptativo (SAHI $640 \times 640$) e a resolução nativa ($1280 \times 720$) no conjunto de validação do Dataset V15.}
+\label{fig:pollen_comparativo}
+\end{figure}
+\subsection{Caracterização de Hardware: \textit{Throughput}, Latência e Batch}
+\label{subsec:caracterizacao_hardware}
+A vazão do sistema foi mensurada pelas métricas $\text{FPS}{\text{ideal}}$ (inferência estrita no acelerador) e $\text{FPS}{\text{end-to-end}}$ (pipeline completo: SAHI, reconstrução, NMS e ByteTrack) a partir do vídeo de dezembro (120 FPS) executado pelo YOLO26n em 15 perfis da NPU (Figura~\ref{fig:throughput_hef}).
+\begin{figure*}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{imagens/caracterizacao_hardware_npu_15hef.png}
+\caption{Caracterização de vazão na NPU Hailo-8L: Comparativo entre a capacidade de inferência isolada ($\text{FPS}{\text{ideal}}$) e o desempenho real do pipeline ($\text{FPS}{\text{end-to-end}}$) utilizando fatiamento SAHI $640 \times 640$.}
+\label{fig:throughput_hef}
+\end{figure*}
+\begin{figure*}[htbp]
+\centering
+\includegraphics[width=1.1\columnwidth]{imagens/fig3.png}
+\caption{Curvas de sensibilidade das métricas $HOTA$ e $MOTA$ à variação do framerate (30 a 120 FPS), isolando o impacto cinemático no ByteTrack.}
+\label{fig:sensibilidade_temporal}
+\end{figure*}
+Embora o $\text{FPS}{\text{ideal}}$ aumente com lotes maiores (ex: \textit{Batch} 128), a vazão ponta a ponta ($\text{FPS}{\text{end-to-end}}$) estabiliza entre $9$ e $10\text{ FPS}$. Essa restrição deriva do processamento na CPU ARM: a aplicação do SAHI em imagens de $1280 \times 720$ (30% de sobreposição) requer seis inferências em $640 \times 640$, gerando mais de 60 operações de NMS e gerenciamento de fatias por segundo a $10\text{ FPS}$.
+\begin{table}[htbp]
+\caption{Comparativo de latência e gargalo de pós-processamento por frame entre GPU de servidor e NPU embarcada (Vídeo de 120 FPS com SAHI - Dezembro).}
+\label{tab:latencia_hardware}
+\centering
+\small
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabularx}{\columnwidth}{>{\raggedright\arraybackslash}X c c c c c}
+\toprule
+\textbf{Plataforma / Hardware} & \textbf{Batch} & \textbf{$L_{\text{fwd}}$} & \textbf{$L_{\text{e2e}}$} & \textbf{Overhead} & \textbf{FPS} \
+& & \textbf{(ms)} & \textbf{(ms)} & \textbf{(ms)} & \textbf{Real} \
+\midrule
+NPU Hailo-8L (INT8 - Nível 3) & 1 & 13,44 & 112,36 & 98,92 & 8,9 \
+NVIDIA RTX 5090 (TRT FP32) & 128 & 1,03 & 22,89 & 21,86 & 43,7 \
+\bottomrule
+\end{tabularx}
+\end{table}
+O pós-processamento no Raspberry Pi 5 adiciona $98{,}92\text{ ms}$ de latência por frame, contra $21{,}86\text{ ms}$ na GPU (Tabela~\ref{tab:latencia_hardware}). A remoção do SAHI eleva a vazão para $20\text{--}25\text{ FPS}$ na NPU, porém compromete a detecção de pólen. Assim, o gargalo da aplicação concentra-se na latência de pós-processamento na CPU hospedeira, e não no tempo de inferência neural ($13{,}44\text{ ms}$).
+\begin{table}[htbp]
+\caption{Comparativo de desempenho de inferência bruta: NPU Hailo-8L vs. CPU ARM no Raspberry Pi 5.}
+\label{tab:medicoes_npu}
+\centering
+\small
+\begin{tabular}{l c c c}
+\toprule
+\textbf{Hardware} & \textbf{Resolução} & \textbf{Latência (ms)} & \textbf{FPS Médio} \
+\midrule
+NPU Hailo-8L & $640\times640$   & 10,5  & 44,78 \
+NPU Hailo-8L & $1280\times720$  & 11,1  & 39,70 \
+NPU Hailo-8L & $1920\times1080$ & 11,5  & 31,77 \
+\midrule
+CPU ARM      & $640\times640$   & 471,2 & 2,00 \
+CPU ARM      & $1280\times720$  & 521,8 & 3,85 \
+CPU ARM      & $1920\times1080$ & 1176,6 & 3,93 \
+\bottomrule
+\end{tabular}
+\end{table}
+\subsection{Caracterização de Hardware: Benchmark NPU vs. CPU}
+\label{sec:benchmark_npu_cpu}
+A inferência isolada do detector foi comparada entre a NPU Hailo-8L e os quatro núcleos da CPU ARM no Raspberry Pi 5 sob três resoluções de entrada (Tabela~\ref{tab:medicoes_npu}).
+Na resolução $640\times640$, a NPU atingiu $44{,}78\text{ FPS}$ ($10{,}5\text{ ms}$), resultando em vazão $22{,}3\times$ superior à da CPU ($2{,}00\text{ FPS}$, $471{,}2\text{ ms}$). Em $1920\times1080$, a NPU manteve taxa superior a $30\text{ FPS}$, enquanto o tempo de ciclo na CPU ultrapassou $1\text{ s}$ por frame ($1176{,}6\text{ ms}$).
+\subsection{Sensibilidade do Rastreamento à Taxa de Amostragem Temporal}
+\label{subsec:sensibilidade_temporal}
+O impacto da taxa de amostragem temporal no rastreamento multiobjeto (MOT) foi avaliado via subamostragem sintética (30 a 100 FPS) do vídeo de referência de 120 FPS, variando o deslocamento euclidiano mantendo a morfologia espacial (Figura~\ref{fig:sensibilidade_temporal}).
+Entre 30 e 60 FPS, observa-se variação no desempenho do rastreador. A 30 FPS, o maior deslocamento dos alvos entre quadros reduz a precisão da predição linear do Filtro de Kalman, elevando as trocas de identidade ($IDSW$). A estabilização ocorre a partir de 60 FPS. Embora a métrica $MOTA$ convirja de forma equivalente entre as plataformas, a métrica $HOTA$ apresenta menor desempenho na NPU devido a variações no ajuste das caixas delimitadoras causadas pela quantização INT8. Dessa forma, a vazão de $10\text{ FPS}$ obtida com SAHI na borda situa-se abaixo dos $60\text{ FPS}$ necessários para a estabilidade do ByteTrack.
+\subsection{Robustez à Iluminação e Mitigação de \textit{Domain Drift}}
+\label{subsec:iluminacao_e_dominio}
+Os parâmetros do rastreador foram definidos via Otimização Bayesiana para maximizar uma métrica combinada ($\text{Score} = \mu - \sigma_{\text{HOTA}+\text{MOTA}}$), penalizando a variância entre diferentes horários do dia.
+Na avaliação diurna (Figura~\ref{fig:iluminacao_horarios}), o desempenho permaneceu estável entre 10h e 17h, apresentando redução às 18h devido ao aumento de ruído sob baixa iluminação. A queda pontual às 15h decorreu da fusão de detecções de abelhas ocluídas durante o NMS, sob o limiar de IoU selecionado.
+\begin{figure*}[htbp]
+\centering
+\includegraphics[width=1.3\columnwidth]{imagens/grafico_iluminacao_horarios_gpu_vs_npu.png}
+\caption{Impacto da iluminação intra-dia nas métricas $HOTA$ e $MOTA$ utilizando os parâmetros bayesianos globais (Março, 60 FPS).}
+\label{fig:iluminacao_horarios}
+\end{figure*}
+A alteração do posicionamento físico da câmera entre dezembro e março introduziu variação de domínio (\textit{Domain Drift}), elevando a taxa de falsos positivos (Figura~\ref{fig:domain_drift}). A inclusão de 4% de imagens de fundo sem anotação do novo cenário no conjunto de treinamento foi suficiente para recompor a métrica $MOTA$ e reduzir o $IDSW$, dispensando re-rotulação manual.
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\columnwidth]{imagens/grafico_domain_drift_mota_idsw.png}
+\caption{Mitigação de Degradação de Domínio: Comparativo de $IDSW$ e $MOTA$ às 15h antes e após injeção de 4% de imagens do novo fundo.}
+\label{fig:domain_drift}
+\end{figure}
+\subsection{Discussões Finais de Co-Design de Implantação}
+\label{subsec:tradeoffs_implantacao}
+A viabilidade do sistema de \textit{Edge AI} é sustentada pelo gerenciamento arquitetural entre espaço, tempo e CPU. Fatiar a imagem (SAHI) viabiliza localizar pólen na NPU em INT8, mas acarreta latência de pós-processamento da CPU hospedeira (10 FPS), violando as exigências do Filtro de Kalman.
+Para a autonomia de estações remotas, impõe-se a preterição do SAHI em prol da inferência nativa plena ($1280 \times 720$), atingindo $20\text{ a }25\text{ FPS}$. Operar nestas margens protege os limites toleráveis de $MOTA$ e viabiliza a auditoria populacional contínua. Para compensar a limitação na detecção do pólen, preconiza-se um pipeline em cascata como trabalho contíguo: recortes rastreados das abelhas podem alimentar classificadores binários estáticos independentes para auditar o pólen. Por fim, a barreira do \textit{Domain Drift} natural mostrou-se eficientemente contornável em campo ao incorporar amostras do fundo ao conjunto de treinamento, dispensando retreinamentos invasivos contínuos do rastreamento principal.
+\section{Conclusão e Trabalhos Futuros}
+\label{sec:conclusao}
+Este trabalho validou uma Prova de Conceito para o rastreamento direcional da \textit{Melipona capixaba} em borda (\textit{Edge AI}), utilizando um Raspberry Pi 5 com NPU Hailo-8L.
+Embora o rastreamento multiobjeto local tenha sido viabilizado, a arquitetura apresentou duas limitações: a quantização INT8 comprometeu micro-atributos espaciais para a detecção de pólen, e o \textit{overhead} do fatiamento adaptativo (SAHI) com o \textit{ByteTrack} na CPU hospedeira limitou a vazão do sistema. Em contrapartida, a inclusão de 4% de imagens de \textit{background} no treinamento mitigou o \textit{Domain Drift} causado por variações sazonais, reduzindo trocas de identidade ($IDSW$).
+Trabalhos futuros avaliarão o perfil energético e térmico sob alimentação solar e por baterias. Para contornar a limitação na detecção de pólen sem comprometer a vazão, o \textit{pipeline} migrará para uma abordagem em cascata, combinando inferência YOLO em resolução nativa para rastreamento e classificadores binários leves aplicados aos \textit{crops} das detecções. Adicionalmente, aplicar-se-á poda estrutural (\textit{pruning}) nos detectores para reduzir a latência de pós-processamento da CPU.
+
+\begin{thebibliography}{00}
+\bibitem{nogueira2014}
+J.~Nogueira, J.~C. Ramos, J.~Benevenuto, T.~M. Fernandes-Salomão, H.~C. Resende, L.~A.~O. Campos, and M.~G. Tavares, ``Conservation study of an endangered stingless bee (\textit{Melipona capixaba}---Hymenoptera: Apidae) with restricted distribution in Brazil,'' \textit{Journal of Insect Conservation}, vol.~18, pp. 317--326, 2014.
+\bibitem{odemer2021}
+R.~Odemer, ``Approaches, challenges and recent advances in automated bee counting devices: A review,'' \textit{Annals of Applied Biology}, vol.~180, 2021.
+\bibitem{lei2024}
+C.~Lei, Y.~Lu, Z.~Xing, J.~Zhang, S.~Li, W.~Wu, and S.~Liu, ``A honey bee in-and-out counting method based on multiple object tracking algorithm,'' \textit{Insects}, vol.~15, no.~12, p. 974, 2024.
+\bibitem{sledevic2024}
+T.~Sledevič, A.~Serackis, D.~Matuzevičius, D.~Plonis, and D.~Andriukaitis, ``Keypoint-based bee orientation estimation and ramp detection at the hive entrance for bee behavior identification system,'' \textit{Agriculture}, vol.~14, no.~11, p. 1890, 2024.
+\bibitem{zhang2022}
+Y.~Zhang, P.~Sun, Y.~Jiang, D.~Yu, F.~Weng, Z.~Yuan, P.~Luo, W.~Liu, and X.~Wang, ``ByteTrack: Multi-object tracking by associating every detection box,'' \textit{arXiv preprint arXiv:2110.06864}, 2022.
+\bibitem{barbalho2024}
+M.~V. Barbalho, T.~Matos, I.~Gomes, R.~Ferreira, H.~Resende, and J.~A. Nacif, ``Rastreamento de abelhas da espécie \textit{Melipona capixaba} utilizando Visão Computacional,'' in \textit{Anais do XVII Workshop de Computação Aplicada à Gestão do Meio Ambiente e Recursos Naturais (WCAMA)}, pp. 215--224, SBC, 2026.
+\bibitem{silva2023}
+D.~A. Silva, I.~G. A. Bomfim, A.~R. Braga, and D.~G. Gomes, ``Applying computer vision models to detect in real time the pollen flow at the input of honeybee hives (\textit{Apis mellifera} L.),'' in \textit{Anais do Workshop de Computação Aplicada à Gestão do Meio Ambiente e Recursos Naturais (WCAMA)}, pp. 21--30, 2023.
+\bibitem{dsouza2023}
+A.~Dsouza, A.~P, and S.~Hegde, ``HiveLink, an IoT based smart bee hive monitoring system,'' \textit{arXiv preprint arXiv:2309.12054}, 2023.
+\bibitem{rey2025}
+L.~Rey, A.~M. Bernardos, A.~D. Dobrzycki, D.~Carramiñana, L.~Bergesio, J.~A. Besada, and J.~R. Casar, ``A performance analysis of You Only Look Once models for deployment on constrained computational edge devices in drone applications,'' \textit{Electronics}, vol.~14, no.~3, p. 638, 2025.
+\bibitem{luiten2021}
+J.~Luiten, A.~Ošep, P.~Dendorfer, P.~Torr, A.~Geiger, L.~Leal-Taixé, and B.~Leibe, ``HOTA: A higher order metric for evaluating multi-object tracking,'' \textit{International Journal of Computer Vision}, vol.~129, no.~2, pp. 548--578, 2020.
+\bibitem{liang2022}
+H.~Liang, Y.~Tong, and Q.~Zhang, ``Spatial alignment for unsupervised domain adaptive single-stage object detection,'' \textit{Sensors}, vol.~22, no.~9, p. 3253, 2022.
+\bibitem{figueiredo2024}
+R.~Figueiredo and H.~Mendes, ``Analyzing information leakage on video object detection datasets by splitting images into clusters with high spatiotemporal correlation,'' \textit{IEEE Access}, vol.~12, pp. 47646--47655, 2024.
+\bibitem{shin2026}
+J.-Y. Shin, H.-G. Lee, S.-b. Kim, and C.~Mo, ``An automated AI-based vision inspection system for bee mite and deformed bee detection using YOLO models,'' \textit{Agriculture}, vol.~16, no.~8, p. 840, 2026.
+\bibitem{ieee_wasp2026}
+B.~Visha, S.~Das, A.~Yasin, B.~Hassan, and S.~Fernando, ``An AIoT-based real-time bee monitoring and wasp mitigation in apiaries,'' in \textit{IEEE Conference on Innovations in Things (CIoT)}, pp. 1--9, 2025.
+\bibitem{akyon2022}
+F.~C. Akyon, S.~O. Altinuc, and A.~Temizel, ``Slicing aided hyper inference and fine-tuning for small object detection,'' in \textit{IEEE International Conference on Image Processing (ICIP)}, pp. 966--970, IEEE, 2022.
+\bibitem{cvat2023}
+CVAT.ai Corporation, ``Computer Vision Annotation Tool (CVAT),'' \textit{Software disponível em: https://github.com/cvat-ai/cvat}, 2023.
+\bibitem{ultralytics2026}
+G.~Jocher, J.~Qiu, M.~Liu, S.~Lyu, F.~C. Akyon, and M.~E. Kalfaoglu, ``Ultralytics YOLO26: Unified real-time end-to-end vision models,'' \textit{arXiv preprint arXiv:2606.03748}, 2026.
+\bibitem{liaw2018}
+R.~Liaw, E.~Liang, R.~Nishihara, P.~Moritz, J.~E. Gonzalez, and I.~Stoica, ``Tune: A research platform for distributed model selection and training,'' \textit{arXiv preprint arXiv:1807.05118}, 2018.
+\end{thebibliography}

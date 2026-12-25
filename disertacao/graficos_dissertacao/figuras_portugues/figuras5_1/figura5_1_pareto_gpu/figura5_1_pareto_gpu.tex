@@ -1,0 +1,14 @@
+% ==========================================================================
+% BLOCO LATEX LEVE PARA OVERLEAF — figura5_1_pareto_gpu
+% Importa diretamente o PDF vetorial pré-compilado, garantindo compilação instantânea
+% e prevenindo estouro de timeout no plano gratuito do Overleaf.
+% O código-fonte TikZ original está preservado em: figura5_1_pareto_gpu_fonte_tikz.tex
+% ==========================================================================
+\begin{figure*}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{figuras/figura5_1_pareto_gpu/figura5_1_pareto_gpu.pdf}
+    % Caso suas figuras estejam diretamente na raiz de figuras/, use:
+    % \includegraphics[width=\textwidth]{figuras/figura5_1_pareto_gpu.pdf}
+    \caption[Fronteira de Pareto entre latência e mAP50 em GPU RTX 5090]{Fronteira de Pareto relacionando latência de inferência em GPU NVIDIA RTX 5090 ($B=1$, FP32) e $\text{mAP}_{50}$ para as classes abelha e pólen, destacando a região de baixa latência para candidatos à borda ($\le 3{,}5\text{ ms}$).}
+    \label{fig:pareto_map_fps_gpu}
+\end{figure*}

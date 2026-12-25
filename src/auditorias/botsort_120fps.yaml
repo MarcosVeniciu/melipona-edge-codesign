@@ -1,0 +1,27 @@
+tracker_name: botsort
+tracker_config:
+  metodo_pos: wbf
+  iou_thresh_manual: 0.5385
+  min_conf_pre_tracking: 0.3348
+  botsort_track_high_thresh: 0.5189
+  botsort_track_buffer: 84
+  botsort_match_thresh: 0.8308
+  limiar_movimento_estatico: 2.0907
+  area_entrada: "413,413,551,551"  # [x1, y1, x2, y2] no vídeo original (1280x720)
+meta:
+  fps: 120
+  mes: dezembro
+  origem: "tracker_configs/dezembro/120FPS/2026-07-28-H08-M37/botsort_120FPS_dezembro.yaml"
+  descricao: >
+    Configuração do BoT-SORT para 120 FPS dezembro:
+    - min_conf_pre_tracking: 0.3348
+    - botsort_track_high_thresh: 0.5189
+    - botsort_track_buffer: 84
+    - botsort_match_thresh: 0.8308
+  metrics_baseline:
+    hota: 46.33
+    deta: 61.52
+    assa: 35.25
+    loca: 68.68
+    mota: 88.66
+    idf1: 61.96

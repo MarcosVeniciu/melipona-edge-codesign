@@ -1,0 +1,4 @@
+﻿data_execucao,modelo,weights_path,classe,precision,recall,f1_score,ap50,ap50_95,batch_size,imgsz,imgsz_w,imgsz_h,device,tempo_medio_inf_ms,fps
+2026-10-13 10:53:46,modelos_raspberry,disertacao/modelos_raspberry/yolo26n_batch1_nivel_3.hef,TODAS,0.8184,0.8394,0.8288,0.7624,0.2557,1,736x736,736,736,hailo,17.93,55.79
+2026-10-13 10:53:46,modelos_raspberry,disertacao/modelos_raspberry/yolo26n_batch1_nivel_3.hef,bee,0.9323,0.9579,0.9449,0.946,0.3951,1,736x736,736,736,hailo,17.93,55.79
+2026-10-13 10:53:46,modelos_raspberry,disertacao/modelos_raspberry/yolo26n_batch1_nivel_3.hef,pollen,0.7045,0.7209,0.7126,0.5788,0.1164,1,736x736,736,736,hailo,17.93,55.79

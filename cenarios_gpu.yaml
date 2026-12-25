@@ -1,0 +1,24 @@
+# Configuração de Cenários de Benchmark para GPU (Desktop / Nuvem)
+
+cenarios:
+  # ==========================================================================================================================
+  # CENÁRIOS DE BENCHMARK PARA GPU (Desktop / Nuvem)
+  # ==========================================================================================================================
+
+  # Testes sem restrições de recursos
+  - nome: "GPU_120FPS_SemRestricoes"
+    frame_rate: 120
+    ram_limite_mb: 16384
+    ring_buffer_ram_pct: 0.70  # 70% da RAM para Ring Buffers de memória compartilhada
+    gpu_memoria_mb: 0       # 0 = sem restrição artificial de GPU
+    batch_size: 128           # 0 = auto-descobrir pelo pre-flight test; > 0 = usar batch size fixo
+    cpu_cores: 8
+    duracao_stress_segundos: 300 # 30 minutos
+    video_loop: true
+    video_path: "mota_videos/marco/test/120FPS/10h00_Manhã_Alta_120fps/10h00_Manhã_Alta_120fps.mp4"
+    sahi:
+      slice_size: 416
+      overlap_ratio: 0.3
+    tracker_yaml: "mota_videos/marco/validation/120FPS/tracker_120FPS_marco.yaml"
+    model_path: "Modelos/dataset_v15/yolo26n/treino_normal/2026-07-18-H12-M59/weights/engine_models/best_int8.engine"
+    device: "cuda:0"

@@ -1,0 +1,63 @@
+% ==========================================================================
+% DATA AUDIT AND FORENSIC TRACEABILITY — SUBSECTION 5.2
+% Title: Table 5.2: Direct Pairing GPU FP32 vs. NPU INT8 on Dataset V20
+% Primary Audited Sources:
+%   • testes_gpu/yolo26n_custom/inferencia/batch_1/metricas_modelos_validacao.csv
+%   • testes_gpu/yolo26n_standard/inferencia/batch_1/metricas_modelos_validacao.csv
+%   • testes_gpu/execucao_suite_gpu.log
+%   • testes_raspberry/yolo26n_custom/inferencia/batch_1/metricas_modelos_validacao_hef.csv
+%   • testes_raspberry/yolo26n_standard/inferencia/batch_1/metricas_modelos_validacao_hef.csv
+%   • modelos_raspberry/yolo26n_custom_batch1_nivel_3.hef
+%   • modelos_raspberry/yolo26n_batch1_nivel_3.hef
+%   • modelos_raspberry/relatorio_cientifico_compilacao_hailo_dissertacao.md
+%   • testes_gpu/rtdetr_l/auditoria/dezembro_120fps/relatorio_auditoria_*.md
+%   • testes_gpu/rtdetr_l/auditoria/dezembro_120fps/recall_por_confianca.csv
+%   • testes_gpu/yolo26n_standard/auditoria/dezembro_120fps/relatorio_auditoria_*.md
+%   • testes_gpu/yolo26n_standard/auditoria/dezembro_120fps/recall_por_confianca.csv
+%   • testes_raspberry/yolo26n_standard/auditoria/dezembro_120fps/relatorio_auditoria_*.md
+%   • testes_raspberry/yolo26n_standard/auditoria/dezembro_120fps/recall_por_confianca.csv
+%   • testes_gpu/yolo26n_custom/auditoria/dezembro_120fps/relatorio_auditoria_*.md
+%   • testes_gpu/yolo26n_custom/auditoria/dezembro_120fps/recall_por_confianca.csv
+%   • testes_raspberry/yolo26n_custom/auditoria/dezembro_120fps/relatorio_auditoria_*.md
+%   • testes_raspberry/yolo26n_custom/auditoria/dezembro_120fps/recall_por_confianca.csv
+% 100% dynamically generated via Python scripts and comum.py module.
+% ==========================================================================
+\begin{table*}[htbp]
+    \centering
+    \small
+    \setlength{\tabcolsep}{6pt}
+    \caption[Paired comparison between RTX 5090 GPU and Hailo-8L NPU]{Paired comparison between NVIDIA RTX 5090 GPU (FP32) and Hailo-8L NPU (INT8) on Dataset V20 ($736 \times 736\text{ pixels}$, $B=1$). $\text{mAP}$ values and variations ($\Delta$) are in percentages (\%).}
+    \label{tab:pareamento_fp32_int8}
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{l c c c c c c c c c}
+        \toprule
+        \textbf{Model} & 
+        \shortstack{\textbf{Device}\\\textbf{/ Mode}} & 
+        \shortstack{\textbf{Binary}\\\textbf{(MB)}} & 
+        \shortstack{\textbf{Lat.}\\\textbf{(ms)}} & 
+        \textbf{FPS} & 
+        \textbf{Class} & 
+        \shortstack{$\text{mAP}$\\$_{50}$} & 
+        \shortstack{$\text{mAP}$\\$_{50\text{--}95}$} & 
+        \shortstack{$\Delta\text{mAP}$\\$_{50}$} & 
+        \shortstack{$\Delta\text{mAP}$\\$_{50\text{--}95}$} \\
+        \midrule
+        \multirow{6}{*}{YOLO26-Custom ($P_3$-Only)} & GPU FP32 & --- & 1.10 & 909.1 & Bee (\textit{bee}) & 94.32 & 55.17 & --- & --- \\
+        & NPU INT8 & 3.01 & 4.38 & 228.3 & Bee (\textit{bee}) & 93.94 & 54.14 & \textbf{-0.38} & \textbf{-1.03} \\
+        & GPU FP32 & --- & 1.10 & 909.1 & Pollen (\textit{pollen}) & 82.17 & 29.00 & --- & --- \\
+        & NPU INT8 & 3.01 & 4.38 & 228.3 & Pollen (\textit{pollen}) & 82.94 & 27.04 & \textbf{+0.77} & \textbf{-1.96} \\
+        & GPU FP32 & --- & 1.10 & 909.1 & Overall (All) & 88.25 & 42.08 & --- & --- \\
+        & NPU INT8 & 3.01 & 4.38 & 228.3 & Overall (All) & 88.44 & 40.59 & \textbf{+0.19} & \textbf{-1.49} \\
+        \midrule
+        \multirow{6}{*}{YOLO26n Standard ($P_3$--$P_5$)} & GPU FP32 & --- & 3.00 & 333.3 & Bee (\textit{bee}) & 95.11 & 57.58 & --- & --- \\
+        & NPU INT8 & 13.45 & 17.93 & 55.8 & Bee (\textit{bee}) & 94.60 & 39.51 & \textbf{-0.51} & -18.07 \\
+        & GPU FP32 & --- & 3.00 & 333.3 & Pollen (\textit{pollen}) & 91.13 & 34.50 & --- & --- \\
+        & NPU INT8 & 13.45 & 17.93 & 55.8 & Pollen (\textit{pollen}) & 57.88 & 11.64 & -33.25 & -22.86 \\
+        & GPU FP32 & --- & 3.00 & 333.3 & Overall (All) & 93.12 & 46.04 & --- & --- \\
+        & NPU INT8 & 13.45 & 17.93 & 55.8 & Overall (All) & 76.24 & 25.57 & -16.88 & -20.47 \\
+        \bottomrule
+    \end{tabular}%
+    }
+    \vspace{1.5mm}
+    \parbox{\textwidth}{\footnotesize \textit{Note:} Static validation evaluation paired on Dataset V20 ($736 \times 736\text{ pixels}$, $B=1$; PyTorch FP32 with \texttt{quantize=None} vs.\ Hailo-8L INT8). Compiled binary sizes in decimal Megabytes ($10^6\text{ B}$) and binary Mebibytes ($2^{20}\text{ B}$): YOLO26-Custom occupies $3.01\text{ MB}$ ($2.87\text{ MiB}$, $1\text{ context}$ at pre-activation \texttt{Conv2D} end-nodes; $27.9\%$ SRAM, $0.0\text{ Mbps}$ DDR); YOLO26n Standard occupies $13.45\text{ MB}$ ($12.83\text{ MiB}$, $4\text{ contexts}$ at decoupled \texttt{Mul\_2 + Sigmoid} end-nodes in $B=1$, with $47.6\%$ mean / $72.7\%$ peak SRAM, $9.30\text{ Mbps}$ DDR, and $50.58\text{ Mbps}$ inter-context traffic; $7\text{ contexts}$, $48.8\%$ mean / $72.7\%$ peak SRAM in the $B=8$ DFC profile of $12.95\text{ MB}$). Post-processing runs vectorized Python/NumPy decoding + OpenCV C++ NMS on host.}
+\end{table*}
